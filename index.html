@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pathway to Life</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pathway to Life">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2A2F78">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,600;1,700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#2A2F78; --gold:#F5B50F; --gold-ink:#5A4300;
+  --bg:#F3F4FA; --surface:#FFFFFF; --tint:#E7E9F5; --ink:#1B1E3F; --muted:#5D6182; --line:#D5D8EA;
+  --done:#2E7D4F; --done-bg:#E3F3E9;
+  --head-bg:#2A2F78; --head-ink:#FFFFFF;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --navy:#AEB4FF; --gold:#F5B50F; --gold-ink:#2A1F00;
+    --bg:#11132B; --surface:#1B1E40; --tint:#252957; --ink:#E8E9F6; --muted:#A3A7C8; --line:#33386A;
+    --done:#7BD3A0; --done-bg:#183A2A;
+    --head-bg:#1B1E40; --head-ink:#FFFFFF;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --navy:#AEB4FF; --gold:#F5B50F; --gold-ink:#2A1F00;
+  --bg:#11132B; --surface:#1B1E40; --tint:#252957; --ink:#E8E9F6; --muted:#A3A7C8; --line:#33386A;
+  --done:#7BD3A0; --done-bg:#183A2A;
+  --head-bg:#1B1E40; --head-ink:#FFFFFF;
+  color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head-bg)}
+.cond{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+
+header{background:var(--head-bg);color:var(--head-ink);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.head-in{max-width:720px;margin:0 auto;padding:14px 18px 0}
+.brand{display:flex;align-items:baseline;gap:8px;margin:0}
+.brand .p{font:700 22px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em}
+.brand .l{font:italic 700 30px/1 "Barlow Condensed",sans-serif;color:var(--gold)}
+.brand .gear{margin-left:auto;background:none;border:0;color:var(--head-ink);opacity:.85;font-size:15px;padding:6px 4px}
+.prog{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:14px;opacity:.95}
+.bar{flex:1;height:6px;background:rgba(255,255,255,.18);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+nav.tabs{display:flex;gap:4px;margin-top:10px}
+nav.tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--head-ink);opacity:.7;padding:10px 0 9px;font:600 17px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em}
+nav.tabs button[aria-selected="true"]{opacity:1;border-bottom-color:var(--gold)}
+
+main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
+[hidden]{display:none!important}
+
+/* setup */
+.setup{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.setup h2{font:700 28px/1.1 "Barlow Condensed",sans-serif;margin:0 0 8px;color:var(--navy)}
+.setup p{margin:0 0 16px;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-weight:600;font-size:14px}
+.field input,.field select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:260px}
+.btn{background:var(--navy);color:var(--surface);border:0;border-radius:8px;padding:11px 18px;font-weight:600}
+:root[data-theme="dark"] .btn{color:#11132B}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn{color:#11132B}}
+.btn.ghost{background:none;color:var(--navy);border:1px solid var(--line)}
+
+/* day view */
+.daynav{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.daynav .arrow{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:20px;line-height:1;display:grid;place-items:center}
+.daynav .arrow:disabled{opacity:.35;cursor:default}
+.daynav .when{flex:1;text-align:center}
+.when .date{font:700 22px/1.15 "Barlow Condensed",sans-serif}
+.when .note{font-size:13px;color:var(--muted)}
+.jump{display:block;margin:-6px auto 14px;background:none;border:0;color:var(--navy);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+
+.weekhead{margin:0 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.weekhead .wk{font:700 18px/1 "Barlow Condensed",sans-serif;color:var(--muted);letter-spacing:.04em}
+.weekhead .theme{font:italic 700 34px/1.05 "Barlow Condensed",sans-serif;color:var(--navy);margin:0}
+.dayof{color:var(--muted);font-size:15px;margin:2px 0 16px}
+
+.mv{display:flex;gap:12px;align-items:center;background:var(--gold);color:var(--gold-ink);border-radius:12px;padding:12px 16px;margin-bottom:18px;text-decoration:none}
+.mv .lbl{font-size:13px;font-weight:600}
+.mv .ref{font:italic 700 22px/1.1 "Barlow Condensed",sans-serif}
+.mv .go{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap}
+:root[data-theme="dark"] .mv{color:#2A1F00}
+
+.section-t{font:700 19px/1 "Barlow Condensed",sans-serif;margin:0 0 10px;color:var(--ink)}
+.reads{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:8px}
+.reads a{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:8px;padding:12px 14px;text-decoration:none;font-weight:600;font-size:17px}
+.reads a:hover{background:var(--tint)}
+.reads a small{font-weight:500;color:var(--muted);font-size:13px}
+.journal-ref{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--tint);border-radius:10px;padding:12px 14px;margin:0 0 18px}
+.journal-ref span{font-size:14px;color:var(--muted)}
+.journal-ref a{font:700 19px/1 "Barlow Condensed",sans-serif;color:var(--navy)}
+
+.donebtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:13px;font-weight:600;font-size:17px;margin-bottom:22px}
+.donebtn .box{width:22px;height:22px;border:2px solid var(--muted);border-radius:5px;display:grid;place-items:center;font-size:15px;line-height:1}
+.donebtn[aria-pressed="true"]{border-color:var(--done);background:var(--done-bg);color:var(--done)}
+.donebtn[aria-pressed="true"] .box{border-color:var(--done);background:var(--done);color:var(--surface)}
+
+.hear{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 16px 8px}
+.hear h3{margin:0 0 4px;font:700 22px/1 "Barlow Condensed",sans-serif;color:var(--navy)}
+.hear .sub{margin:0 0 14px;font-size:14px;color:var(--muted)}
+.hrow{display:grid;grid-template-columns:34px 1fr;gap:4px 10px;margin-bottom:14px}
+.hrow .letter{grid-row:span 2;font:700 30px/1 "Barlow Condensed",sans-serif;color:var(--gold);text-align:center;padding-top:2px}
+.hrow label{font-weight:600}
+.hrow label span{font-weight:400;color:var(--muted);font-size:14px}
+.hrow textarea{width:100%;min-height:72px;resize:vertical;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.saved{font-size:13px;color:var(--muted);text-align:right;margin:0 0 8px;min-height:18px}
+
+/* weeks list */
+.weeks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.wrow{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.wrow.current{border-color:var(--navy);box-shadow:inset 4px 0 0 var(--gold)}
+.wsum{width:100%;display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px;background:none;border:0;text-align:left;padding:12px 14px}
+.wsum .n{font:700 26px/1 "Barlow Condensed",sans-serif;color:var(--muted);text-align:center}
+.wsum .t{font:italic 700 20px/1.1 "Barlow Condensed",sans-serif;color:var(--navy)}
+.wsum .d{font-size:13px;color:var(--muted)}
+.dots{display:flex;gap:4px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--done)}
+.wbody{border-top:1px solid var(--line);padding:6px 14px 12px}
+.wbody .mvline{font-size:14px;color:var(--muted);margin:6px 0 8px}
+.wbody .mvline b{color:var(--ink)}
+.dline{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;padding:8px 0;border-top:1px dashed var(--line)}
+.dline:first-of-type{border-top:0}
+.chk{width:24px;height:24px;border:2px solid var(--muted);border-radius:5px;background:none;display:grid;place-items:center;font-size:14px;padding:0;margin-top:2px}
+.chk[aria-pressed="true"]{background:var(--done);border-color:var(--done);color:var(--surface)}
+.dline .open{background:none;border:0;padding:0;text-align:left}
+.dline .open .dd{font-size:13px;color:var(--muted)}
+.dline .open .rr{font-weight:600}
+.dline .open .jj{font-size:13px;color:var(--navy)}
+.jctl{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.jctl h2{margin:0 0 10px;font:700 24px/1 "Barlow Condensed",sans-serif;color:var(--navy)}
+.jrange{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.jrange .field{margin:0}
+.jrange select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.jcount{font-size:14px;color:var(--muted);margin:10px 0 0}
+.jentry{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
+.jentry .jh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.jentry .jt{font:italic 700 19px/1.1 "Barlow Condensed",sans-serif;color:var(--navy)}
+.jentry .jd{font-size:13px;color:var(--muted)}
+.jentry .jr{font-size:14px;color:var(--muted);margin:4px 0 8px}
+.jentry dl{margin:0;display:grid;grid-template-columns:22px 1fr;gap:4px 8px}
+.jentry dt{font:700 18px/1.3 "Barlow Condensed",sans-serif;color:var(--gold)}
+.jentry dd{margin:0;white-space:pre-wrap}
+.jentry .edit{margin-top:8px;background:none;border:0;padding:0;color:var(--navy);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.jempty{color:var(--muted);text-align:center;padding:20px 10px}
+.status{font-size:13px;color:var(--muted);text-align:center;margin-top:24px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div class="brand"><span class="p">PATHWAY</span><span class="l">to Life</span><button class="gear" id="openSettings" aria-label="Settings">Settings</button></div>
+    <div class="prog"><div class="bar"><i id="barFill"></i></div><span id="progText">0 of 260 days</span></div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tabDay" aria-selected="true">Today</button>
+      <button role="tab" id="tabWeeks" aria-selected="false">All weeks</button>
+      <button role="tab" id="tabJournal" aria-selected="false">Journal</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="setup" class="setup" hidden>
+    <h2 id="setupTitle">Plan settings</h2>
+    <p id="startNote"></p>
+    <div class="field"><label for="verInput">Bible version for links</label>
+      <select id="verInput">
+        <option value="KJV">King James (KJV)</option><option value="NKJV">New King James (NKJV)</option>
+        <option value="NIV">New International (NIV)</option><option value="ESV">English Standard (ESV)</option>
+        <option value="CSB">Christian Standard (CSB)</option><option value="NLT">New Living (NLT)</option>
+        <option value="NASB">New American Standard (NASB)</option>
+      </select></div>
+    <div class="field"><label for="siteInput">Open links in</label>
+      <select id="siteInput"><option value="yv">YouVersion (Bible.com)</option><option value="blb">Blue Letter Bible</option><option value="logos">Logos</option><option value="bg">Bible Gateway</option></select></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" id="saveSetup">Save</button>
+      <button class="btn ghost" id="cancelSetup">Cancel</button>
+    </div>
+  </section>
+
+  <section id="dayView" hidden>
+    <div class="daynav">
+      <button class="arrow" id="prevDay" aria-label="Previous reading day">‹</button>
+      <div class="when"><div class="date cond" id="dDate"></div><div class="note" id="dNote"></div></div>
+      <button class="arrow" id="nextDay" aria-label="Next reading day">›</button>
+    </div>
+    <button class="jump" id="jumpToday" hidden>Back to today’s reading</button>
+    <div class="weekhead"><span class="wk" id="dWeek"></span><h1 class="theme" id="dTheme"></h1></div>
+    <p class="dayof" id="dDayOf"></p>
+    <a class="mv" id="dMV" target="_blank" rel="noopener"><div><div class="lbl">Memory verse this week</div><div class="ref" id="dMVref"></div></div><span class="go">Open ↗</span></a>
+    <h2 class="section-t">Today’s reading</h2>
+    <ul class="reads" id="dReads"></ul>
+    <div class="journal-ref" id="dJournal" hidden><span>Journal passage</span><a id="dJournalLink" target="_blank" rel="noopener"></a></div>
+    <button class="donebtn" id="dDone" aria-pressed="false"><span class="box" aria-hidden="true"></span><span id="dDoneText">Mark day complete</span></button>
+    <div class="hear">
+      <h3>H.E.A.R. journal</h3>
+      <p class="sub" id="hearSub"></p>
+      <div class="hrow"><div class="letter">H</div><label for="jH">Highlight <span>– the verse you’re writing down</span></label><textarea id="jH" data-k="h"></textarea></div>
+      <div class="hrow"><div class="letter">E</div><label for="jE">Explain <span>– in your own words, what it means in context</span></label><textarea id="jE" data-k="e"></textarea></div>
+      <div class="hrow"><div class="letter">A</div><label for="jA">Apply <span>– how it applies to your life</span></label><textarea id="jA" data-k="a"></textarea></div>
+      <div class="hrow"><div class="letter">R</div><label for="jR">Response <span>– a prayer or written commitment to God</span></label><textarea id="jR" data-k="r"></textarea></div>
+      <p class="saved" id="savedNote" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="weeksView" hidden>
+    <ul class="weeks" id="weekList"></ul>
+  </section>
+
+  <section id="journalView" hidden>
+    <div class="jctl">
+      <h2>Your journal</h2>
+      <div class="jrange">
+        <div class="field"><label for="jFrom">From</label><select id="jFrom"></select></div>
+        <div class="field"><label for="jTo">To</label><select id="jTo"></select></div>
+        <button class="btn" id="jExport">Download Word file</button>
+      </div>
+      <p class="jcount" id="jCount"></p>
+    </div>
+    <div id="jList"></div>
+  </section>
+
+  <p class="status" id="storeStatus"></p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="jszip.min.js"></script>
+<script>
+// [theme, memory verse, [[reading, journal passage] x5]]
+const PLAN = [
+["Creation","Genesis 1:27",[["Gen 1","Gen 2:7"],["Gen 2",""],["Job 38-39",""],["Jn 1:1-18; Col 1:15-23","Col 1:16"],["Ps 19",""]]],
+["The Fall","Isaiah 53:6",[["Gen 3",""],["Rom 3:1-19; Rom 7:7-25","Rom 3:12"],["Ezek 3",""],["Jn 8","Jn 8:47"],["Isa 1; Ps 53",""]]],
+["The Gospel","John 1:12",[["Acts 7; Rom 3:23; Isa 53:6","Isa 53:6"],["Rom 6:23; Hos 9:1-9; Luke 16:19-31",""],["Rom 5:8; 1 Pet 3:18; 1 Cor 15:3-6",""],["Eph 2:8-9; Titus 3:5-6; Gal 3:1-14",""],["Jn 1:12; Rev 3:20; Jn 3:1-21","Jn 3:16-18"]]],
+["Repentance","Revelation 3:20",[["Rom 6:23; 2 Chr 33:1-17; 2 Chr 34",""],["2 Sam 12:1-13; Ps 51; Acts 3:19","Ps 51:3-4"],["Joel 2:12-18; Luke 5:27-32; Luke 18:9-14",""],["Heb 12:4-17; Prov 4:14-19; Matt 3:1-12",""],["Luke 13:1-5; Jonah 1-3","Jonah 3:10"]]],
+["Assurance","John 5:24",[["Ps 23; Jn 10:1-18, 27-30; Isa 49:8-16","Jn 10:27-29"],["Jn 5:24; Ps 16; Ps 91",""],["Rom 5:1-11; Isa 12; Zeph 3:9-20",""],["Rom 8:28-39; Isa 61; Luke 4:16-21",""],["Phil 1:6; Ps 3-4; 1 Jn 5:11-15","1 Jn 5:11-12"]]],
+["Recovery 1","Colossians 2:6-7",[["Deut 30; Josh 24:14-15","Deut 30:19"],["Isa 5:8-30; Col 1:9-14",""],["Gen 2:18-25; 1 Kgs 11:1-8; Prov 31:10-31","1 Kgs 11:2-3"],["Ps 103",""],["Rom 6; 1 Thess 5:6-11",""]]],
+["Prayer","John 16:24",[["Exod 15:1-21",""],["Ps 144-145","Ps 145:18-19"],["Ps 32:1-5; Ps 77; Dan 9:1-23",""],["Matt 6:9-13; Jn 17",""],["Luke 11:9-13; Ps 91","Luke 11:11-13"]]],
+["Job Readiness 1","Proverbs 3:5-6",[["Gen 2:15; 1 Kgs 3:3-15; Prov 3","Prov 3:5-6"],["1 Kgs 3:16-4:1; Prov 4",""],["1 Kgs 4:25-34; Prov 6","Prov 6:6-8"],["1 Kgs 8:1-5, 10-21; Prov 10",""],["1 Kgs 8:22-26; 1 Kgs 9:1-9; Prov 16",""]]],
+["Grace","Ephesians 2:8-9",[["Deut 9-10",""],["2 Sam 9; Jer 32:36-44; Jonah 4","2 Sam 9:3"],["Matt 18:21-35; Luke 7:36-50; Jn 1:6-18","Jn 1:16-17"],["Acts 15:1-11; Rom 3:21-31; 1 Tim 1:12-17",""],["2 Cor 8:1-9; 2 Cor 12:1-10; Eph 2:1-10",""]]],
+["Obedience","John 14:21",[["Gen 12:1-9; Gen 22",""],["Deut 11; Ps 119:1-8","Deut 11:26-28"],["John 14; Ps 119:9-16",""],["Acts 4:1-22; Acts 5:17-42","Acts 4:19-20"],["Rom 6:15-23; 1 Pet 1:13-25",""]]],
+["Eternal Life","1 John 5:11-12",[["Jn 3:1-21; Jn 11:17-27","Jn 11:25-26"],["Rev 21",""],["Isa 65:17-25; Isa 11:6-9",""],["1 Cor 15:39-58",""],["Jn 14:1-14; Jn 17:1-5","Jn 17:3"]]],
+["Character of God 1","Hebrews 13:8",[["Jer 31:3, 31-34; Col 1:15-20; Heb 1:1-3",""],["Ps 139","Ps 139:13-14"],["Job 38",""],["Exod 19:4-6; Exod 34:1-9; Rom 11:33-36; Heb 13:8",""],["Gen 1:1; Jn 1:1-14; Rev 22","Jn 1:1-3"]]],
+["Trials & Tribulations","James 1:2-4",[["Ps 13; Ps 22","Ps 22:19"],["Job 1-2",""],["Ps 42-43; 1 Kgs 19:1-18","Ps 42:5"],["Ps 18",""],["Ps 73",""]]],
+["Resurrection","Romans 8:11",[["Matt 28",""],["Mark 16:1-8; Jn 20; 1 Thess 4:13-18","Jn 20:29"],["Luke 24",""],["Jn 21; Acts 2:22-32; Acts 4:1-13","Acts 2:22-24"],["Rev 1; Rev 5",""]]],
+["Faith","Hebrews 11:6",[["Heb 11:1-13; Gen 12:1-9; Gen 17","Heb 11:1"],["Heb 11:17-19; Gen 21:1-8; Gen 22:1-18",""],["Heb 11:23-29; Exod 3:1-17; Exod 14","Heb 11:25-26"],["1 Pet 4:12-13; Dan 3",""],["Matt 15:21-28; Mark 5:25-34; Matt 8:5-13",""]]],
+["Submission & Humility","Matthew 11:28-30",[["Num 12; Deut 8",""],["Dan 4; 2 Chr 12:1-8; Jer 9:23-24","Dan 4:37"],["Prov 11:1-14; Prov 12:1-9; Prov 18:1-15",""],["Isa 57:15-21; Matt 11:25-30; Luke 14:7-14","Luke 14:11"],["Luke 18:9-17; Phil 2:1-18; Rev 4",""]]],
+["The Flesh","Ephesians 5:3",[["1 Kgs 21; Prov 16:18-19; Prov 16:25",""],["Matt 13:1-23; 1 Jn 2:15-17; Matt 6:19-24","1 Jn 2:15-16"],["Matt 19:16-30; Luke 12:13-34",""],["2 Cor 9; Prov 30:7-9; Col 3:5-10",""],["Gal 5:16-26; Eph 5:1-20","Gal 5:16-17"]]],
+["Recovery 2","1 Corinthians 10:13",[["Isa 28:1-13; Col 2:6-15","Col 2:6-7"],["1 Pet 2; Ps 119:33-37",""],["Gal 5:1; Prov 5; Titus 2","Gal 5:1"],["Ps 107:1-9, 17-22; 1 Pet 4",""],["1 Jn 1-2",""]]],
+["Serving","Mark 10:45",[["Gen 37; Gen 39",""],["Gen 40-42; Acts 20:24","Acts 20:24"],["Gen 43-45",""],["Gen 46-48; Mark 10:42-45",""],["Gen 49-50","Gen 50:20"]]],
+["Leadership","Matthew 6:33",[["Exod 18; Prov 11:14; Prov 15:22",""],["Neh 1; Neh 5:14-19; Neh 8:1-12",""],["Gen 25:19-27; Gen 26:34-27:46","Gen 26:34-35"],["1 Sam 1-2",""],["1 Cor 7:1-5; Eph 5:22-33; 1 Pet 3:1-12","1 Pet 3:7"]]],
+["Job Readiness 2","1 John 2:15-16",[["Eccl 1-2; Prov 20:1-7",""],["Eccl 3; Prov 20:17-30",""],["Eccl 4; Prov 21:1-9; 1 Tim 6:6-21","Eccl 4:9-10"],["Eccl 5-6; Prov 22:1-9; Heb 13:5-6","Eccl 5:10-12"],["Eccl 10-12; Prov 24:27-34",""]]],
+["Holy Spirit","Acts 1:8",[["Gen 1:1-2; Isa 11:1-11; Ezek 36:16-37:14",""],["Gen 1:26; Jn 14:15-27; Jn 15:26-16:15","Jn 14:26"],["Matt 12:14-37; Mark 1:1-13; Acts 1:1-8",""],["Acts 2:1-21; Rom 8:1-28","Rom 8:15"],["1 Cor 12-13; 2 Pet 1:12-21",""]]],
+["Commandments","John 13:34-35",[["Exod 20:1-22",""],["Matt 5; Matt 19:16-26","Matt 5:27-28"],["Matt 22:34-40; Jn 13:34-35; Rom 13:8-14","Jn 13:34-35"],["Jn 6:16-29; Jn 5:24; Eph 2:8-10",""],["Jn 3:16-18; Jn 14:21; Jn 15:1-17",""]]],
+["God’s Glory","Romans 4:20-21",[["Exod 15:11; Exod 33:12-23; Isa 42:1-17",""],["1 Chr 16; Ps 29",""],["Isa 6:1-8; 1 Kgs 18","1 Kgs 18:38-39"],["Luke 9:23-36; 2 Pet 1:16-18; 2 Cor 3","2 Cor 3:17-18"],["Rev 4; Rev 21:1-27; Rev 22:1-5",""]]],
+["God’s Economy/Stewardship","2 Corinthians 9:6-7",[["1 Kgs 17:1-16; Mal 3; Prov 3:9-10","Prov 3:9-10"],["Judg 6:11-27; Judg 7; Judg 8:4-17",""],["Matt 25:14-30; Luke 16:1-13; Ps 37:25-26","Luke 16:10-11"],["Ps 50:1-15; Hag 2:8; Deut 8:17-20",""],["Gal 6:7-10; 2 Cor 9:6-7; Prov 11:24-25",""]]],
+["The Word","2 Timothy 3:16-17",[["Heb 1:1-3; Jn 1:1-18; Jn 17:1-19",""],["2 Tim 3:1-17; 2 Pet 1:16-21; Heb 4:12-13","2 Tim 3:16-17"],["Josh 1:1-9; Ps 1:1-6; Jas 1:19-25","Josh 1:8"],["Deut 6:1-9; Matt 7:24-29; Jn 8:31-32",""],["Ps 119:9-20, 57-64, 89-96, 105-112",""]]],
+["Anger/Enemies","1 Corinthians 3:16",[["Nah 1:2-8; Num 14:1-20; 2 Sam 6:5-11","Num 14:18"],["Eph 4:25-32; Gal 5:19-26; Jas 3:13-4:5",""],["Rom 12:9-21; Matt 5:38-48; Jn 2:13-25","Rom 12:21"],["Deut 32:15-31; Josh 23:6-16; Num 20:2-13",""],["Prov 14:29; Prov 15:1; Prov 19:11; Prov 29:22",""]]],
+["Armor of God","Ephesians 6:10-11",[["1 Sam 16:7, 13-23; 1 Sam 17:1-47",""],["Eph 6:10-20; 1 Cor 10:1-33; Matt 4:1-11","Eph 6:12"],["1 Thess 5; Ps 28",""],["2 Kgs 6:8-23; 2 Cor 10:1-6; 1 Pet 5:6-11",""],["Rom 13:11-14; Ps 18","Rom 13:14"]]],
+["Salvation","Galatians 2:20",[["Gen 15",""],["Luke 1-2",""],["Jn 3:1-21; Rom 4:1-10","Jn 3:3"],["Acts 16:16-34; Eph 2:1-10; Gal 2:19-21","Eph 2:4-6"],["Rom 10:1-13; Isa 65:17-25; Heb 9:27-28",""]]],
+["Remember","Joshua 1:8",[["Deut 1:1-8; Deut 2:7; Deut 4:1-14, 32-40",""],["Josh 1:1-9; Josh 4",""],["Ps 77; 1 Sam 7",""],["Ps 90; Ps 103","Ps 90:12"],["Josh 23-24","Josh 24:14-15"]]],
+["Discipleship","Matthew 28:19-20",[["Matt 4:18-25; Matt 9:9-13; 1 Cor 11:1",""],["Luke 9:18-27, 57-62; Luke 18:18-30; Jn 12:20-28","Luke 9:23-25"],["Prov 4:20-27; Prov 5:1-14; Exod 18:1-27",""],["2 Tim 1-2",""],["Jn 13:1-17, 34-35; Matt 28:16-20","Matt 28:18-20"]]],
+["Recovery 3","Romans 12:1",[["Hos 4; Joel 2:12-27",""],["Prov 23:29-35; Eph 5:15-21","Eph 5:15-17"],["Rom 1:18-32; Col 3:5-6; Heb 13:4",""],["Eph 4:17-32; Isa 54:4-17","Eph 4:23-24"],["Rom 7; 1 Cor 10:11-13",""]]],
+["The Mind","Romans 12:2",[["Deut 8; Isa 26:1-4","Isa 26:3"],["Rom 12:1-8; 1 Cor 2",""],["Eph 4; Phil 4:8-9","Phil 4:8-9"],["1 Thess 4:1-12; Ps 7",""],["Luke 14:25-33; Prov 16:25",""]]],
+["Job Readiness 3","1 Peter 5:5-6",[["Ps 24; Ps 121; Ps 146",""],["Rom 13; Titus 3","Titus 3:1-2"],["Jas 1-2",""],["Jas 3-4","Jas 4:6, 10"],["Jas 5; 1 Pet 2",""]]],
+["Wrath/Fear of the LORD","2 Chronicles 7:14",[["Gen 6-7","Gen 6:5-6"],["Exod 32",""],["Num 16",""],["Jer 10; Rom 1:16-32; Prov 9:10-12","Prov 9:10"],["Luke 16:19-31; 2 Thess 1",""]]],
+["Forgiveness","1 John 1:9",[["Gen 50",""],["Ps 32; Ps 130","Ps 130:3-4"],["Matt 18:15-35","Matt 18:33-35"],["Luke 23",""],["Philemon 1",""]]],
+["Patience","Galatians 6:9-10",[["Gen 12:1-9; Gen 16:1-16; Gen 21:1-5",""],["Gen 29:1-30",""],["Job 42; Jas 5:10-11; Isa 40:25-31","Jas 5:10-11"],["2 Pet 1:1-11; 2 Pet 3:1-18","2 Pet 3:8-10"],["Heb 6:9-20; Rev 2",""]]],
+["Character of God 2","Numbers 23:19",[["Exod 19:3-25; Isa 6:1-8; Heb 7:23-28",""],["Isa 30:15-18; Ps 10:14-18; Ezek 34:11-16",""],["Ps 33:6-11; Isa 40",""],["Jn 1:9-18; Rom 5; 1 Pet 5:10-11","Rom 5:8"],["Deut 7:1-11; Lam 3:21-24; Ps 89:1-28","Lam 3:22-23"]]],
+["Redemption","Titus 3:5",[["Josh 2; Josh 6:12-25",""],["2 Sam 11; 2 Sam 12:1-14; Ps 51:1-17","Ps 51:16-17"],["Luke 15","Luke 15:20"],["Luke 22:24-34; Jn 18:3-27; Jn 21:7-19",""],["Acts 9:1-31; Acts 20:17-24",""]]],
+["Strength & Endurance","Isaiah 41:10",[["Exod 12:31-32, 40-42; Exod 13-14",""],["Exod 15-16",""],["Ps 9:9-10; Ps 46; Isa 40:25-31","Isa 40:30-31"],["Luke 23:26-24:8; 1 Cor 15:1-10",""],["Acts 4:13; Acts 7:48-8:1; Heb 12:1-3","Heb 12:1-2"]]],
+["Godly/Heavenly Perspective","Romans 3:23",[["Job 40; Prov 3",""],["Job 41:1-42:6; 2 Tim 2","Job 42:2-3"],["Ps 8; Ps 39; Isa 55:8-13",""],["2 Cor 5; 2 Cor 10","2 Cor 10:5"],["Rom 8",""]]],
+["Sovereignty of God","Romans 6:23",[["Isa 7:10-16; Matt 1:18-25; Mic 5:1-6; Matt 2:1-12",""],["Isa 61; Luke 4:16-30","Isa 61:1"],["Zech 9:9-17; Josh 10:1-15",""],["Isa 52:13-53:12; Jn 12:12-19","Isa 53:10"],["Exod 12; Jn 19:17-27; Jn 10:17-18",""]]],
+["Contentment","Romans 5:8",[["Luke 12",""],["Phil 4","Phil 4:11-12"],["Eccl 5:8-20",""],["1 Tim 6","1 Tim 6:6-8"],["Heb 13",""]]],
+["Recovery 4","Romans 10:9-10",[["Rom 12:9-21; Heb 4:12-16; Phil 1:9-11",""],["Jn 5:1-17; Jas 5:16; 2 Tim 1:7","Jn 5:5-6"],["Prov 7; Matt 19:1-12; Prov 18:22",""],["Gen 9:18-29; Ps 4; Prov 20:1",""],["1 Cor 6:9-7:16; Prov 12:4","1 Cor 6:19-20"]]],
+["Courage of a Saint","Matthew 18:20",[["Gen 6:5-22; Gen 17:1-25; Heb 10:19-25","Heb 10:23"],["Gen 22:1-18; Acts 9:1-22; Heb 10:32-39",""],["Gen 24:1-50",""],["Esth 4:1-5:5; Ruth 1:1-18",""],["2 Cor 4:1-18; 2 Cor 6:3-10; 2 Cor 11:16-30","2 Cor 4:8-9"]]],
+["Meet with God","Jeremiah 2:13",[["Jer 2:13; Luke 10:38-42; Ps 63:1-8","Jer 2:13"],["Exod 33:7-23",""],["Dan 6",""],["Ps 42; Ps 73:21-28; Ps 142","Ps 42:1-2"],["Mark 1:29-35; Mark 14:22-32",""]]],
+["Fellowship (The Church)","Hebrews 10:24-25",[["Acts 1:1-11; Acts 2:42-47; 1 Cor 12","Acts 2:46-47"],["Rom 12; Eph 2",""],["Eph 3; Eph 4:1-16, 32","Eph 4:15-16"],["Eph 5",""],["Phil 1:1-11; Phil 2:1-11",""]]],
+["Job Readiness 4","Colossians 3:23-24",[["Neh 1-2",""],["Neh 4-5","Neh 5:15"],["Neh 6:15-7:3; Neh 8",""],["John 4:1-42",""],["Col 3-4","Col 3:22-24"]]],
+["Love of God","1 John 3:18",[["Jn 3:14-21; 1 Cor 13:1-13; Ps 100:1-5",""],["Mark 12:28-34; 1 Jn 3; 2 Jn 1:4-13","1 Jn 3:16"],["Matt 22:34-40; 1 Sam 18:1-5; 1 Thess 1:2-10",""],["Rom 8:18-39; 2 Sam 9:1-13; 1 Jn 4:7-21","Rom 8:38-39"],["Rom 12:9-13; Gal 5:1-16; Rev 3:19-22",""]]],
+["Peace","Philippians 4:6-7",[["Isa 9:1-7; Luke 2:1-14",""],["Eph 2:11-22; Rom 5:1-11","Rom 5:1"],["Jn 14:25-31; Isa 26:3; 1 Pet 5:7",""],["Num 6:22-27; Zech 8","Zech 8:12"],["Mark 4:35-41; Phil 4:1-9",""]]],
+["Hope","Lamentations 3:22-23",[["1 Sam 1:1-20; 1 Sam 2:1-10; Rom 8:18-25",""],["Ps 16; Ps 33; Ps 130",""],["Lam 3:18-33; Jer 29:1-23; Rom 5:1-11","Jer 29:11-13"],["Heb 6:10-20; Rom 15:4-13","Rom 15:13"],["1 Cor 15:12-28; 1 Pet 1:3-21; Titus 2:11-3:8",""]]],
+["Spiritual Disciplines","Psalms 119:9-11",[["Deut 6:1-19; 2 Tim 3:14-17; Ps 119:9-16","2 Tim 3:14-15"],["Matt 7; 1 Thess 5:14-24","Matt 7:12"],["Eph 6:10-18; 2 Tim 3; 2 Cor 10:3-6",""],["2 Cor 7:8-11; 1 Jn 1:8-2:2; Ps 15",""],["Ps 32; Isa 30:18-22; Isa 26:3; Gen 5:21-24",""]]]
+];
+const TOTAL = 260;
+
+// ---------- state ----------
+let state = { start:null, version:"ESV", site:"yv", done:{} };
+let journal = {};          // key -> {h,e,a,r}
+let current = 0;           // index 0..259 shown in day view
+let openWeek = null;
+
+const $ = id => document.getElementById(id);
+const key = i => "y" + PLAN_YEAR + "w" + String(Math.floor(i/5)+1).padStart(2,"0") + "d" + (i%5+1);
+const upKey = k => /^w\d\dd\d$/.test(k) ? "y" + PLAN_YEAR + k : k;
+const pad = n => String(n).padStart(2,"0");
+const toISO = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const fromISO = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const today0 = () => { const t = new Date(); return new Date(t.getFullYear(),t.getMonth(),t.getDate()); };
+const dayDiff = (a,b) => Math.round((b - a)/86400000);
+const dateFor = i => addDays(fromISO(state.start), Math.floor(i/5)*7 + i%5);
+const fmtLong = d => d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+const fmtShort = d => d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+const normRef = r => r.replace(/[–—]/g,"-").replace(/\s*-\s*/g,"-").trim();
+const gwLink = r => "https://www.biblegateway.com/passage/?search=" + encodeURIComponent(normRef(r)) + "&version=" + encodeURIComponent(state.version);
+const YV_VER = {KJV:[1,"KJV"], NKJV:[114,"NKJV"], NIV:[111,"NIV"], ESV:[59,"ESV"], CSB:[1713,"CSB"], NLT:[116,"NLT"], NASB:[2692,"NASB2020"]};
+const YV_BOOK = {gen:"GEN",genesis:"GEN",exod:"EXO",ex:"EXO",exodus:"EXO",num:"NUM",numbers:"NUM",deut:"DEU",josh:"JOS",joshua:"JOS",judg:"JDG",ruth:"RUT","1sam":"1SA","2sam":"2SA","1kgs":"1KI","2kgs":"2KI","1chr":"1CH","2chr":"2CH","2chronicles":"2CH",neh:"NEH",esth:"EST",job:"JOB",ps:"PSA",psalm:"PSA",psalms:"PSA",prov:"PRO",proverbs:"PRO",eccl:"ECC",isa:"ISA",isaiah:"ISA",jer:"JER",jeremiah:"JER",lam:"LAM",lamentations:"LAM",ezek:"EZK",dan:"DAN",hos:"HOS",joel:"JOL",jonah:"JON",mic:"MIC",nah:"NAM",zeph:"ZEP",hag:"HAG",zech:"ZEC",mal:"MAL",matt:"MAT",matthew:"MAT",mark:"MRK",luke:"LUK",lk:"LUK",jn:"JHN",john:"JHN",acts:"ACT",rom:"ROM",romans:"ROM","1cor":"1CO","1corinthians":"1CO","2cor":"2CO","2corinthians":"2CO",gal:"GAL",galatians:"GAL",eph:"EPH",ephesians:"EPH",phil:"PHP",philippians:"PHP",col:"COL",colossians:"COL","1thess":"1TH","2thess":"2TH","1tim":"1TI","2tim":"2TI","2timothy":"2TI",titus:"TIT",philemon:"PHM",heb:"HEB",hebrews:"HEB",jas:"JAS",james:"JAS","1pet":"1PE","1peter":"1PE","2pet":"2PE","1jn":"1JN","1john":"1JN","2jn":"2JN",rev:"REV",revelation:"REV"};
+// Parse a reference into USFM book code, first chapter, and what follows the chapter.
+function parseRef(r){
+  const m = normRef(r).match(/^([1-3])?\s*([A-Za-z]+)\s+(\d+)(?:-\d+$|:(.*))?$/);
+  if (!m) return null;
+  const book = YV_BOOK[((m[1]||"") + m[2]).toLowerCase()];
+  return book ? {book, ch:m[3], vv:(m[4]||"").trim(), rest:normRef(r).slice(normRef(r).indexOf(m[3], (m[1]||"").length + m[2].length))} : null;
+}
+// YouVersion: one chapter per link; a single verse or verse range is selected, anything more complex opens the chapter.
+function yvLink(r){
+  const p = parseRef(r); if (!p) return null;
+  const [vid, vcode] = YV_VER[state.version] || YV_VER.ESV;
+  let path = p.book + "." + p.ch;
+  if (/^\d+(-\d+)?$/.test(p.vv)) path += "." + p.vv;
+  return "https://www.bible.com/bible/" + vid + "/" + path + "." + vcode;
+}
+// Blue Letter Bible: opens the chapter at the first verse of the reading.
+const BLB_BOOK = {GEN:"gen",EXO:"exo",NUM:"num",DEU:"deu",JOS:"jos",JDG:"jdg",RUT:"rth","1SA":"1sa","2SA":"2sa","1KI":"1ki","2KI":"2ki","1CH":"1ch","2CH":"2ch",NEH:"neh",EST:"est",JOB:"job",PSA:"psa",PRO:"pro",ECC:"ecc",ISA:"isa",JER:"jer",LAM:"lam",EZK:"eze",DAN:"dan",HOS:"hos",JOL:"joe",JON:"jon",MIC:"mic",NAM:"nah",ZEP:"zep",HAG:"hag",ZEC:"zec",MAL:"mal",MAT:"mat",MRK:"mar",LUK:"luk",JHN:"jhn",ACT:"act",ROM:"rom","1CO":"1co","2CO":"2co",GAL:"gal",EPH:"eph",PHP:"phl",COL:"col","1TH":"1th","2TH":"2th","1TI":"1ti","2TI":"2ti",TIT:"tit",PHM:"phm",HEB:"heb",JAS:"jas","1PE":"1pe","2PE":"2pe","1JN":"1jo","2JN":"2jo",REV:"rev"};
+const BLB_VER = {KJV:"kjv",NKJV:"nkjv",NIV:"niv",ESV:"esv",CSB:"csb",NLT:"nlt",NASB:"nasb20"};
+function blbLink(r){
+  const p = parseRef(r); if (!p) return null;
+  const v = (p.vv.match(/^\d+/) || ["1"])[0];
+  return "https://www.blueletterbible.org/" + (BLB_VER[state.version] || "esv") + "/" + BLB_BOOK[p.book] + "/" + p.ch + "/" + v + "/";
+}
+// Logos (ref.ly): carries the full reference, including cross-chapter and comma-separated ranges.
+const LG_BOOK = {GEN:"Ge",EXO:"Ex",NUM:"Nu",DEU:"Dt",JOS:"Jos",JDG:"Jdg",RUT:"Ru","1SA":"1Sa","2SA":"2Sa","1KI":"1Ki","2KI":"2Ki","1CH":"1Ch","2CH":"2Ch",NEH:"Ne",EST:"Es",JOB:"Job",PSA:"Ps",PRO:"Pr",ECC:"Ec",ISA:"Is",JER:"Je",LAM:"La",EZK:"Eze",DAN:"Da",HOS:"Ho",JOL:"Joe",JON:"Jon",MIC:"Mic",NAM:"Na",ZEP:"Zep",HAG:"Hag",ZEC:"Zec",MAL:"Mal",MAT:"Mt",MRK:"Mk",LUK:"Lk",JHN:"Jn",ACT:"Ac",ROM:"Ro","1CO":"1Co","2CO":"2Co",GAL:"Ga",EPH:"Eph",PHP:"Php",COL:"Col","1TH":"1Th","2TH":"2Th","1TI":"1Ti","2TI":"2Ti",TIT:"Tt",PHM:"Phm",HEB:"Heb",JAS:"Jas","1PE":"1Pe","2PE":"2Pe","1JN":"1Jn","2JN":"2Jn",REV:"Re"};
+const LG_VER = {KJV:"kjv1900",NKJV:"nkjv",NIV:"niv2011",ESV:"esv",CSB:"csb",NLT:"nlt",NASB:"nasb2020"};
+function logosLink(r){
+  const p = parseRef(r); if (!p) return null;
+  const ref = LG_BOOK[p.book] + p.rest.replace(/:/g, ".").replace(/\s+/g, "");
+  return "https://ref.ly/" + encodeURI(ref) + ";" + (LG_VER[state.version] || "esv");
+}
+const bgLink = r => (state.site === "blb" ? blbLink(r) : state.site === "logos" ? logosLink(r) : state.site === "bg" ? null : yvLink(r)) || gwLink(r);
+// Week 1 began Sunday, Dec 28, 2025, so the week of Sunday, Oct 18, 2026 is Week 43. The plan then repeats every 52 weeks.
+const ANCHOR = new Date(2025,11,28);
+const PLAN_START = (() => { const n = Math.floor(dayDiff(ANCHOR, today0()) / 364); return addDays(ANCHOR, Math.max(0,n) * 364); })();
+const PLAN_YEAR = addDays(PLAN_START, 7).getFullYear();
+state.start = toISO(PLAN_START);
+const upDone = d => { const o = {}; Object.keys(d || {}).forEach(k => { if (d[k]) o[upKey(k)] = true; }); return o; };
+
+function todayInfo(){
+  // returns {idx, kind: 'today'|'next'|'before'|'after'}
+  const diff = dayDiff(fromISO(state.start), today0());
+  if (diff < 0) return {idx:0, kind:"before"};
+  const w = Math.floor(diff/7), dow = diff % 7;
+  if (w >= 52) return {idx:TOTAL-1, kind:"after"};
+  if (dow < 5) return {idx:w*5+dow, kind:"today"};
+  const nx = (w+1)*5;
+  return nx >= TOTAL ? {idx:TOTAL-1, kind:"after"} : {idx:nx, kind:"next"};
+}
+
+// ---------- storage: per-person private db, localStorage fallback ----------
+const LS = "ptl-v1";
+const store = {
+  db:null, uid:null,
+  local(){ try{ return JSON.parse(localStorage.getItem(LS)) || null; }catch(e){ return null; } },
+  saveLocal(){ try{ localStorage.setItem(LS, JSON.stringify({state, journal})); }catch(e){} },
+  col(){ return this.db.collection("data/users/" + this.uid); },
+  async connect(){
+    try{
+      if (!window.claude || !window.claude.use) return false;
+      const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+      if (!db || !user) return false;
+      const id = await user.id();
+      if (!id) return false;
+      this.db = db; this.uid = id;
+      const snap = await this.col().get();
+      let gotSettings = false; const j = {};
+      snap.docs.forEach(d => {
+        if (!d.exists) return;
+        const v = d.data();
+        if (d.id === "settings"){ gotSettings = true; state = { start:toISO(PLAN_START), version:(v.v2 && v.version) || "ESV", site:v.site || "yv", done:upDone(v.done) }; }
+        else if (/^(y\d{4})?w\d\dd\d$/.test(d.id)) j[upKey(d.id)] = Object.assign({}, v);
+      });
+      if (gotSettings){ journal = j; this.saveLocal(); }
+      else if (Object.keys(state.done).length || Object.keys(journal).length){ // first time on this account: carry local progress up
+        await this.writeSettings(true);
+        for (const k of Object.keys(journal)) await this.writeJournal(k, true);
+      }
+      return true;
+    }catch(e){ return false; }
+  },
+  timers:{},
+  debounce(k, fn, ms){ clearTimeout(this.timers[k]); this.timers[k] = setTimeout(fn, ms); },
+  async writeSettings(now){
+    this.saveLocal();
+    if (!this.db) return;
+    const go = async () => { try{ await this.col().doc("settings").set({version:state.version, site:state.site, done:state.done, v2:true}); }catch(e){ showToast("Couldn’t sync progress. It’s saved on this device."); } };
+    if (now) return go(); this.debounce("settings", go, 500);
+  },
+  async writeJournal(k, now){
+    this.saveLocal();
+    if (!this.db) { markSaved(); return; }
+    const go = async () => { try{ await this.col().doc(k).set(journal[k] || {}); markSaved(); }catch(e){ $("savedNote").textContent = "Saved on this device only"; } };
+    if (now) return go(); this.debounce(k, go, 900);
+  }
+};
+
+// ---------- UI ----------
+function showToast(t){ const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(showToast.t); showToast.t = setTimeout(()=>el.classList.remove("show"), 2400); }
+function markSaved(){ $("savedNote").textContent = "Saved"; }
+
+function updateProgress(){
+  const n = Object.values(state.done).filter(Boolean).length;
+  $("progText").textContent = n + " of " + TOTAL + " days";
+  $("barFill").style.width = (n/TOTAL*100) + "%";
+}
+
+function showView(v){
+  $("setup").hidden = v !== "setup";
+  $("dayView").hidden = v !== "day";
+  $("weeksView").hidden = v !== "weeks";
+  $("journalView").hidden = v !== "journal";
+  $("tabDay").setAttribute("aria-selected", v === "day");
+  $("tabWeeks").setAttribute("aria-selected", v === "weeks");
+  $("tabJournal").setAttribute("aria-selected", v === "journal");
+  if (v === "journal") renderJournal();
+  if (v === "day") renderDay();
+  if (v === "weeks") renderWeeks();
+  window.scrollTo(0,0);
+}
+
+function renderDay(){
+  const i = current, w = Math.floor(i/5), d = i%5;
+  const [theme, mv, days] = PLAN[w];
+  const [reading, jp] = days[d];
+  const date = dateFor(i);
+  const ti = todayInfo();
+  $("dDate").textContent = fmtLong(date);
+  let note = "";
+  if (i === ti.idx){
+    note = ti.kind === "today" ? "Today" : ti.kind === "next" ? "Next reading day" : ti.kind === "before" ? "Your plan starts on this day" : "Final day of the plan";
+  } else {
+    const dd = dayDiff(today0(), date);
+    note = dd === 0 ? "Today" : dd === 1 ? "Tomorrow" : dd === -1 ? "Yesterday" : (dd < 0 ? Math.abs(dd)+" days ago" : "In "+dd+" days");
+  }
+  $("dNote").textContent = note;
+  $("jumpToday").hidden = (i === ti.idx);
+  $("prevDay").disabled = i === 0;
+  $("nextDay").disabled = i === TOTAL-1;
+  $("dWeek").textContent = "Week " + (w+1);
+  $("dTheme").textContent = theme;
+  $("dDayOf").textContent = "Day " + (d+1) + " of 5";
+  $("dMVref").textContent = mv;
+  $("dMV").href = bgLink(mv);
+  const ul = $("dReads"); ul.innerHTML = "";
+  reading.split(";").map(s=>s.trim()).filter(Boolean).forEach(r => {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = bgLink(r); a.target = "_blank"; a.rel = "noopener";
+    a.innerHTML = "<span></span><small>Open " + state.version + " ↗</small>";
+    a.firstChild.textContent = r;
+    li.appendChild(a); ul.appendChild(li);
+  });
+  $("dJournal").hidden = !jp;
+  if (jp){ $("dJournalLink").textContent = jp + " ↗"; $("dJournalLink").href = bgLink(jp); }
+  const done = !!state.done[key(i)];
+  $("dDone").setAttribute("aria-pressed", done);
+  $("dDone").querySelector(".box").textContent = done ? "✓" : "";
+  $("dDoneText").textContent = done ? "Day complete" : "Mark day complete";
+  $("hearSub").textContent = jp ? "Today’s journal passage is " + jp + "." : "No journal passage is set today — pick a verse from your reading.";
+  const j = journal[key(i)] || {};
+  document.querySelectorAll(".hear textarea").forEach(t => { t.value = j[t.dataset.k] || ""; });
+  $("jH").placeholder = jp ? jp : "Write the verse that stood out to you";
+  $("savedNote").textContent = "";
+}
+
+function weekDone(w){ let n=0; for(let d=0; d<5; d++) if (state.done[key(w*5+d)]) n++; return n; }
+
+function renderWeeks(){
+  const list = $("weekList"); list.innerHTML = "";
+  const curW = Math.floor(todayInfo().idx/5);
+  PLAN.forEach(([theme, mv, days], w) => {
+    const li = document.createElement("li");
+    li.className = "wrow" + (w === curW ? " current" : "");
+    const start = dateFor(w*5), end = dateFor(w*5+4);
+    const n = weekDone(w);
+    const btn = document.createElement("button");
+    btn.className = "wsum"; btn.setAttribute("aria-expanded", openWeek === w);
+    btn.innerHTML = '<span class="n"></span><span><span class="t"></span><br><span class="d"></span></span><span class="dots"></span>';
+    btn.querySelector(".n").textContent = w+1;
+    btn.querySelector(".t").textContent = theme;
+    btn.querySelector(".d").textContent = fmtShort(start) + " – " + fmtShort(end) + (n ? "  ·  " + n + "/5 done" : "");
+    const dots = btn.querySelector(".dots");
+    for (let d=0; d<5; d++){ const i = document.createElement("i"); if (state.done[key(w*5+d)]) i.className = "on"; dots.appendChild(i); }
+    btn.onclick = () => { openWeek = openWeek === w ? null : w; renderWeeks(); };
+    li.appendChild(btn);
+    if (openWeek === w){
+      const body = document.createElement("div"); body.className = "wbody";
+      const mvl = document.createElement("p"); mvl.className = "mvline";
+      mvl.innerHTML = "Memory verse: <b></b>"; mvl.querySelector("b").textContent = mv;
+      body.appendChild(mvl);
+      days.forEach(([r, jp], d) => {
+        const i = w*5+d;
+        const row = document.createElement("div"); row.className = "dline";
+        const c = document.createElement("button"); c.className = "chk";
+        const on = !!state.done[key(i)];
+        c.setAttribute("aria-pressed", on); c.setAttribute("aria-label", "Day " + (d+1) + " complete");
+        c.textContent = on ? "✓" : "";
+        c.onclick = () => { toggleDone(i); renderWeeks(); };
+        const o = document.createElement("button"); o.className = "open";
+        o.innerHTML = '<div class="dd"></div><div class="rr"></div>' + (jp ? '<div class="jj"></div>' : "");
+        o.querySelector(".dd").textContent = "Day " + (d+1) + " · " + fmtShort(dateFor(i));
+        o.querySelector(".rr").textContent = r;
+        if (jp) o.querySelector(".jj").textContent = "Journal: " + jp;
+        o.onclick = () => { current = i; showView("day"); };
+        row.appendChild(c); row.appendChild(o); body.appendChild(row);
+      });
+      li.appendChild(body);
+    }
+    list.appendChild(li);
+  });
+  if (openWeek !== null){ const el = list.children[openWeek]; if (el) el.scrollIntoView({block:"nearest"}); }
+}
+
+function toggleDone(i){
+  const k = key(i);
+  if (state.done[k]) delete state.done[k]; else state.done[k] = true;
+  updateProgress(); store.writeSettings();
+}
+
+function openSetup(){
+  $("startNote").textContent = "Week 1 of this cycle started " + fmtLong(PLAN_START) + ". After Week 52 the plan starts over the following Sunday. Days 1–5 of each week hold the readings; days 6 and 7 are open.";
+  $("verInput").value = state.version;
+  $("siteInput").value = state.site || "yv";
+  showView("setup");
+}
+
+// ---------- journal review + Word export ----------
+const hasNotes = i => { const j = journal[key(i)]; return !!j && ["h","e","a","r"].some(k => (j[k]||"").trim()); };
+const HEAR = [["h","Highlight"],["e","Explain"],["a","Apply"],["r","Response"]];
+let jRangeSet = false;
+function fillRange(){
+  if (jRangeSet) return;
+  const opts = PLAN.map((p,w) => '<option value="'+w+'">Week '+(w+1)+' ('+dateFor(w*5).toLocaleDateString(undefined,{month:"short",day:"numeric"})+')</option>').join("");
+  $("jFrom").innerHTML = opts; $("jTo").innerHTML = opts;
+  const cw = Math.floor(todayInfo().idx/5);
+  $("jFrom").value = 0; $("jTo").value = cw;
+  jRangeSet = true;
+}
+function rangeIdx(){
+  let a = +$("jFrom").value, b = +$("jTo").value;
+  if (a > b) [a,b] = [b,a];
+  const out = []; for (let i=a*5; i<=b*5+4; i++) if (hasNotes(i)) out.push(i);
+  return {a, b, out};
+}
+function renderJournal(){
+  fillRange();
+  const {a, b, out} = rangeIdx();
+  $("jCount").textContent = out.length === 0 ? "No journal entries in Weeks " + (a+1) + "–" + (b+1) + "." : out.length + (out.length === 1 ? " entry" : " entries") + " in Weeks " + (a+1) + "–" + (b+1) + ".";
+  $("jExport").disabled = out.length === 0;
+  const list = $("jList"); list.innerHTML = "";
+  if (!out.length){ list.innerHTML = '<p class="jempty">Entries appear here once you fill in the H.E.A.R. fields on a reading day.</p>'; return; }
+  out.forEach(i => {
+    const w = Math.floor(i/5), d = i%5, [theme, , days] = PLAN[w], [r, jp] = days[d], j = journal[key(i)];
+    const el = document.createElement("article"); el.className = "jentry";
+    el.innerHTML = '<div class="jh"><span class="jt"></span><span class="jd"></span></div><div class="jr"></div><dl></dl><button class="edit">Open this day</button>';
+    el.querySelector(".jt").textContent = "Week " + (w+1) + ", Day " + (d+1) + " · " + theme;
+    el.querySelector(".jd").textContent = fmtShort(dateFor(i));
+    el.querySelector(".jr").textContent = r + (jp ? "  |  Journal: " + jp : "");
+    const dl = el.querySelector("dl");
+    HEAR.forEach(([k]) => { const t = (j[k]||"").trim(); if (!t) return;
+      const dt = document.createElement("dt"); dt.textContent = k.toUpperCase();
+      const dd = document.createElement("dd"); dd.textContent = t; dl.append(dt, dd); });
+    el.querySelector(".edit").onclick = () => { current = i; showView("day"); };
+    list.appendChild(el);
+  });
+}
+const xesc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function run(text, o){ o = o || {};
+  const rpr = (o.b ? "<w:b/>" : "") + (o.i ? "<w:i/>" : "") + (o.c ? '<w:color w:val="'+o.c+'"/>' : "") + (o.sz ? '<w:sz w:val="'+o.sz+'"/>' : "");
+  const parts = String(text).split(/\r?\n/).map(xesc);
+  return '<w:r>' + (rpr ? '<w:rPr>'+rpr+'</w:rPr>' : '') + parts.map((t,k) => (k ? '<w:br/>' : '') + '<w:t xml:space="preserve">'+t+'</w:t>').join('') + '</w:r>';
+}
+const para = (runs, style) => '<w:p>' + (style ? '<w:pPr><w:pStyle w:val="'+style+'"/></w:pPr>' : '') + runs + '</w:p>';
+async function buildDocx(a, b, out){
+  const body = [];
+  body.push(para(run("Pathway to Life — Journal"), "Title"));
+  body.push(para(run("Weeks " + (a+1) + "–" + (b+1) + "  (" + fmtLong(dateFor(a*5)) + " to " + fmtLong(dateFor(b*5+4)) + ")", {i:true, c:"5D6182"})));
+  let lastW = -1;
+  out.forEach(i => {
+    const w = Math.floor(i/5), d = i%5, [theme, mv, days] = PLAN[w], [r, jp] = days[d], j = journal[key(i)];
+    if (w !== lastW){
+      body.push(para(run("Week " + (w+1) + ": " + theme), "Heading1"));
+      body.push(para(run("Memory verse: ", {b:true}) + run(mv)));
+      lastW = w;
+    }
+    body.push(para(run("Day " + (d+1) + " — " + fmtLong(dateFor(i))), "Heading2"));
+    body.push(para(run("Readings: ", {b:true}) + run(r)));
+    if (jp) body.push(para(run("Journal passage: ", {b:true}) + run(jp)));
+    HEAR.forEach(([k, label]) => { const t = (j[k]||"").trim(); if (t) body.push(para(run(label + ": ", {b:true, c:"2A2F78"}) + run(t))); });
+  });
+  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+W+'><w:body>' + body.join("") +
+    '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  const st = (id, name, rpr, ppr) => '<w:style w:type="paragraph" w:styleId="'+id+'"><w:name w:val="'+name+'"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>'+(ppr||'')+'<w:rPr>'+rpr+'</w:rPr></w:style>';
+  const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles '+W+'>' +
+    '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+    st("Title","Title",'<w:b/><w:color w:val="2A2F78"/><w:sz w:val="44"/>','<w:pPr><w:spacing w:after="60"/></w:pPr>') +
+    st("Heading1","heading 1",'<w:b/><w:color w:val="2A2F78"/><w:sz w:val="32"/>','<w:pPr><w:keepNext/><w:spacing w:before="360" w:after="80"/><w:pBdr><w:bottom w:val="single" w:sz="8" w:space="2" w:color="F5B50F"/></w:pBdr><w:outlineLvl w:val="0"/></w:pPr>') +
+    st("Heading2","heading 2",'<w:b/><w:sz w:val="24"/>','<w:pPr><w:keepNext/><w:spacing w:before="240" w:after="60"/><w:outlineLvl w:val="1"/></w:pPr>') +
+    '</w:styles>';
+  const zip = new JSZip();
+  zip.file("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  zip.file("_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  zip.file("word/_rels/document.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  zip.file("word/document.xml", doc);
+  zip.file("word/styles.xml", styles);
+  return zip.generateAsync({type:"blob"});
+}
+async function exportJournal(){
+  const {a, b, out} = rangeIdx();
+  if (!out.length) return;
+  if (typeof JSZip === "undefined"){ showToast("The Word export couldn’t load. Reload the page and try again."); return; }
+  const btn = $("jExport"); btn.disabled = true; btn.textContent = "Preparing…";
+  try{
+    const blob = await buildDocx(a, b, out);
+    const name = "Pathway to Life Journal - Weeks " + (a+1) + "-" + (b+1) + " " + PLAN_YEAR + ".docx";
+    const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null;
+    if (!dl){
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      showToast("Word file downloaded"); return;
+    }
+    try{ const r = await dl.save({filename:name, data:blob}); if (r.status === "saved") showToast("Word file saved"); }
+    catch(e){
+      if (e && e.code === "declined") return;
+      if (e && e.code === "rate_limited") showToast("A save prompt is already open.");
+      else showToast("Couldn’t save the file here. Open the page in Claude and try again.");
+    }
+  } finally { btn.disabled = false; btn.textContent = "Download Word file"; }
+}
+
+// ---------- events ----------
+$("tabDay").onclick = () => { if (state.start) showView("day"); };
+$("tabWeeks").onclick = () => { if (state.start){ if (openWeek === null) openWeek = Math.floor(todayInfo().idx/5); showView("weeks"); } };
+$("tabJournal").onclick = () => showView("journal");
+$("jFrom").onchange = renderJournal; $("jTo").onchange = renderJournal;
+$("jExport").onclick = exportJournal;
+$("openSettings").onclick = () => openSetup();
+$("cancelSetup").onclick = () => showView("day");
+$("saveSetup").onclick = () => {
+  state.version = $("verInput").value;
+  state.site = $("siteInput").value;
+  store.writeSettings(true);
+  showView("day");
+  showToast("Settings saved");
+};
+$("prevDay").onclick = () => { if (current > 0){ current--; renderDay(); } };
+$("nextDay").onclick = () => { if (current < TOTAL-1){ current++; renderDay(); } };
+$("jumpToday").onclick = () => { current = todayInfo().idx; renderDay(); };
+$("dDone").onclick = () => { toggleDone(current); renderDay(); };
+document.querySelectorAll(".hear textarea").forEach(t => {
+  t.addEventListener("input", () => {
+    const k = key(current);
+    journal[k] = Object.assign({h:"",e:"",a:"",r:""}, journal[k] || {}, {[t.dataset.k]: t.value});
+    $("savedNote").textContent = "Saving…";
+    store.writeJournal(k);
+  });
+});
+
+// ---------- boot ----------
+function boot(){
+  const saved = store.local();
+  if (saved){
+    const s = saved.state || {};
+    state.version = (s.v2 && s.version) || "ESV";
+    state.site = s.site || "yv";
+    state.done = upDone(s.done);
+    journal = {}; Object.keys(saved.journal || {}).forEach(k => { journal[upKey(k)] = saved.journal[k]; });
+  }
+  state.v2 = true;
+  updateProgress();
+  current = todayInfo().idx; showView("day");
+  store.connect().then(ok => {
+    $("storeStatus").textContent = ok ? "Your checkmarks and journal are saved to your account." : "Your checkmarks and journal are saved on this device, in this browser.";
+    if (!ok) return;
+    updateProgress();
+    if (!$("setup").hidden) return;
+    if (!$("weeksView").hidden) renderWeeks(); else if (!$("journalView").hidden) renderJournal(); else renderDay();
+  });
+}
+boot();
+
+// ---------- installable app: offline cache + keep data from being cleared ----------
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+}
+if (navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(()=>{}); }
+</script>
+</body>
+</html>
