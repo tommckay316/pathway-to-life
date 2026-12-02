@@ -73,7 +73,7 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
 .setup p{margin:0 0 16px;color:var(--muted)}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .field label{font-weight:600;font-size:14px}
-.field input,.field select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:260px}
+.field input,.field select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%;width:340px}
 .btn{background:var(--navy);color:var(--surface);border:0;border-radius:8px;padding:11px 18px;font-weight:600}
 :root[data-theme="dark"] .btn{color:#11132B}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn{color:#11132B}}
@@ -186,6 +186,17 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
 .helpv .hl span{padding-top:3px}
 .helpv h3{scroll-margin-top:150px}
 .helpv .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bk{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.bk h3{font:700 22px/1 "Barlow Condensed",sans-serif;margin:0 0 6px;color:var(--navy)}
+.bk p{margin:0 0 12px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:rgba(10,12,30,.55);display:grid;place-items:center;padding:18px;z-index:20}
+.modal .card{background:var(--surface);color:var(--ink);border-radius:14px;padding:20px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.modal h3{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 8px;color:var(--navy)}
+.modal p{margin:0 0 12px;font-size:15px}
+.modal .choices{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.modal .choices .btn{text-align:left;padding:12px 14px}
+.modal .choices .btn small{display:block;font-weight:400;opacity:.85;font-size:13px;margin-top:2px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -208,6 +219,11 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
     <button class="lnk" id="tipHow">How to install</button>
     <button class="x" id="tipClose" aria-label="Dismiss">×</button>
   </div>
+  <div class="tip" id="backupTip" hidden>
+    <span id="backupTipText">It’s been a while since your last backup.</span>
+    <button class="lnk" id="backupTipGo">Back up now</button>
+    <button class="x" id="backupTipClose" aria-label="Remind me later">×</button>
+  </div>
 
   <section id="setup" class="setup" hidden>
     <h2 id="setupTitle">Plan settings</h2>
@@ -229,6 +245,14 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn" id="saveSetup">Save</button>
       <button class="btn ghost" id="cancelSetup">Cancel</button>
+    </div>
+    <div class="bk">
+      <h3>Backup</h3>
+      <p class="muted" id="bkNote" style="color:var(--muted)"></p>
+      <div class="row">
+        <button class="btn" data-backup>Back up my progress</button>
+        <button class="btn ghost" data-restore>Restore from a backup</button>
+      </div>
     </div>
   </section>
 
@@ -302,7 +326,9 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
     <h3>Where your information is saved</h3>
     <ul>
       <li>Your checkmarks and journal are saved <b>only on this device</b>. Nobody else can see them, including leaders.</li>
-      <li>A new phone, deleting the app, or clearing your browser data starts you over, so use <b>Download Word file</b> on the Journal tab now and then to keep a copy.</li>
+      <li>A new phone, deleting the app, or clearing your browser data starts you over. To protect your work, tap <b>Back up</b> (on the Journal tab or in Settings) once in a while. It saves a small backup file with your checkmarks, journal, and settings. Keep it somewhere safe, such as Files, Google Drive, or email it to yourself.</li>
+      <li>To bring your progress to a new phone or after reinstalling, tap <b>Restore</b> and pick that backup file. You can <b>merge</b> it with what’s already on the device or <b>replace</b> everything with the backup.</li>
+      <li><b>Download Word file</b> is for reading, printing, or sharing your journal. It can’t be restored into the app.</li>
       <li>On iPhone, the home-screen app and Safari keep separate information. After installing, always use the home-screen icon.</li>
     </ul>
   </section>
@@ -319,6 +345,10 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
         <div class="field"><label for="jTo">To</label><select id="jTo"></select></div>
         <button class="btn" id="jExport">Download Word file</button>
       </div>
+      <div class="row">
+        <button class="btn ghost" data-backup>Back up</button>
+        <button class="btn ghost" data-restore>Restore</button>
+      </div>
       <p class="jcount" id="jCount"></p>
     </div>
     <div id="jList"></div>
@@ -327,6 +357,19 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
   <p class="status" id="storeStatus"></p>
 </main>
 <div class="toast" id="toast" role="status"></div>
+<input type="file" id="restoreFile" accept=".json,application/json" hidden>
+<div class="modal" id="restoreModal" hidden role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+  <div class="card">
+    <h3 id="rmTitle">Restore backup</h3>
+    <p id="rmInfo"></p>
+    <p id="rmHave" class="muted" style="color:var(--muted)"></p>
+    <div class="choices">
+      <button class="btn" id="rmMerge">Merge<small>Keep what’s on this device and add the backup. Where a day has journal writing in both, the backup’s version is used.</small></button>
+      <button class="btn ghost" id="rmReplace">Replace everything<small>Erase what’s on this device and restore exactly what’s in the backup, settings included.</small></button>
+      <button class="btn ghost" id="rmCancel">Cancel</button>
+    </div>
+  </div>
+</div>
 
 <script src="jszip.min.js"></script>
 <script>
@@ -531,7 +574,8 @@ function showView(v){
   $("journalView").hidden = v !== "journal";
   $("helpView").hidden = v !== "help";
   if (v === "help") renderHelp();
-  if (v === "setup" || v === "help") $("installTip").hidden = true; else showTip();
+  if (v === "setup" || v === "help"){ $("installTip").hidden = true; $("backupTip").hidden = true; } else showTip();
+  if (v === "setup") renderBackupNote();
   $("tabDay").setAttribute("aria-selected", v === "day");
   $("tabWeeks").setAttribute("aria-selected", v === "weeks");
   $("tabJournal").setAttribute("aria-selected", v === "journal");
@@ -739,20 +783,7 @@ async function exportJournal(){
   try{
     const blob = await buildDocx(a, b, out);
     const name = "Pathway to Life Journal - Weeks " + (a+1) + "-" + (b+1) + " " + PLAN_YEAR + ".docx";
-    const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null;
-    if (!dl){
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = name;
-      document.body.appendChild(a); a.click();
-      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-      showToast("Word file downloaded"); return;
-    }
-    try{ const r = await dl.save({filename:name, data:blob}); if (r.status === "saved") showToast("Word file saved"); }
-    catch(e){
-      if (e && e.code === "declined") return;
-      if (e && e.code === "rate_limited") showToast("A save prompt is already open.");
-      else showToast("Couldn’t save the file here. Open the page in Claude and try again.");
-    }
+    if (await saveFile(blob, name)) showToast("Word file saved");
   } finally { btn.disabled = false; btn.textContent = "Download Word file"; }
 }
 
@@ -801,6 +832,7 @@ function renderHelp(){
 function showTip(){
   let off = false; try{ off = localStorage.getItem(TIPKEY) === "1"; }catch(e){}
   $("installTip").hidden = off || isStandalone() || inClaude() || location.protocol === "file:";
+  showBackupTip();
 }
 function dismissTip(){ try{ localStorage.setItem(TIPKEY, "1"); }catch(e){} $("installTip").hidden = true; }
 let helpFrom = "day";
@@ -820,6 +852,117 @@ $("installBtn").onclick = async () => {
   try{ await deferredInstall.userChoice; }catch(e){}
   deferredInstall = null; renderHelp();
 };
+
+// ---------- backup + restore ----------
+const DAY = 86400000;
+const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const lsSet = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
+const LASTBK = "ptl-last-backup", SNOOZE = "ptl-backup-snooze", FIRST = "ptl-first-use";
+if (!lsGet(FIRST)) lsSet(FIRST, String(Date.now()));
+const hasData = () => Object.keys(state.done).length > 0 || Object.keys(journal).some(k => ["h","e","a","r"].some(f => (journal[k][f]||"").trim()));
+const countEntries = j => Object.keys(j || {}).filter(k => j[k] && ["h","e","a","r"].some(f => String(j[k][f]||"").trim())).length;
+const fmtDay = ms => new Date(ms).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
+
+function renderBackupNote(){
+  const last = +lsGet(LASTBK) || 0;
+  $("bkNote").textContent = (last ? "Last backup on this device: " + fmtDay(last) + ". " : "You haven’t made a backup on this device yet. ") +
+    "A backup file holds your checkmarks, journal, and settings so you can restore them on a new phone or after reinstalling.";
+}
+function showBackupTip(){
+  const last = +lsGet(LASTBK) || 0;
+  const base = Math.max(last || +lsGet(FIRST) || Date.now(), +lsGet(SNOOZE) || 0);
+  const due = hasData() && Date.now() - base >= 30*DAY && $("installTip").hidden;
+  if (due) $("backupTipText").textContent = (+lsGet(LASTBK) ? "Your last backup was " + fmtDay(+lsGet(LASTBK)) + "." : "You haven’t backed up your progress yet.") + " Save a copy so you don’t lose your journal.";
+  $("backupTip").hidden = !due;
+}
+
+// Save a file: Claude's save dialog, the phone's share sheet, or a normal download.
+async function saveFile(blob, name){
+  const dl = window.claude && window.claude.use ? await window.claude.use("downloads").catch(() => null) : null;
+  if (dl){
+    try{ const r = await dl.save({filename:name, data:blob}); return r && r.status === "saved"; }
+    catch(e){ if (!(e && e.code === "declined")) showToast("Couldn’t save the file here."); return false; }
+  }
+  const p = platform();
+  if (p !== "desktop" && navigator.canShare){
+    const file = new File([blob], name, {type: blob.type || "application/octet-stream"});
+    if (navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file], title:name}); return true; }
+      catch(e){ if (e && e.name === "AbortError") return false; /* fall through to download */ }
+    }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  return true;
+}
+
+async function doBackup(){
+  const data = { app:"pathway-to-life", format:1, exported:new Date().toISOString(),
+    settings:{ version:state.version, site:state.site, weekStart:state.weekStart }, done:state.done, journal };
+  const blob = new Blob([JSON.stringify(data, null, 1)], {type:"application/json"});
+  const name = "Pathway to Life Backup " + toISO(today0()) + ".json";
+  if (await saveFile(blob, name)){
+    lsSet(LASTBK, String(Date.now()));
+    $("backupTip").hidden = true;
+    if (!$("setup").hidden) renderBackupNote();
+    showToast("Backup saved");
+  }
+}
+
+let pending = null;
+function startRestore(){ $("restoreFile").value = ""; $("restoreFile").click(); }
+$("restoreFile").onchange = async () => {
+  const f = $("restoreFile").files[0]; if (!f) return;
+  let d;
+  try{ d = JSON.parse(await f.text()); }catch(e){ d = null; }
+  if (!d || d.app !== "pathway-to-life" || typeof d.done !== "object" || typeof d.journal !== "object"){
+    showToast("That file isn’t a Pathway to Life backup."); return;
+  }
+  pending = d;
+  const days = Object.keys(d.done || {}).filter(k => d.done[k]).length, ents = countEntries(d.journal);
+  $("rmInfo").textContent = "This backup" + (d.exported ? " from " + fmtDay(Date.parse(d.exported)) : "") + " has " + days + " completed day" + (days === 1 ? "" : "s") + " and " + ents + " journal entr" + (ents === 1 ? "y" : "ies") + ".";
+  const hd = Object.keys(state.done).length, he = countEntries(journal);
+  $("rmHave").textContent = "This device has " + hd + " completed day" + (hd === 1 ? "" : "s") + " and " + he + " journal entr" + (he === 1 ? "y" : "ies") + ". How do you want to restore?";
+  $("restoreModal").hidden = false; $("rmMerge").focus();
+};
+function closeRestore(){ $("restoreModal").hidden = true; pending = null; }
+async function applyRestore(mode){
+  const d = pending; if (!d) return;
+  if (mode === "replace" && hasData() && !confirm("Replace everything on this device with the backup? Anything not in the backup will be erased.")) return;
+  closeRestore();
+  const bj = {}; Object.keys(d.journal).forEach(k => { const v = d.journal[k]; if (v && typeof v === "object") bj[upKey(k)] = {h:String(v.h||""), e:String(v.e||""), a:String(v.a||""), r:String(v.r||"")}; });
+  const bd = upDone(d.done);
+  if (mode === "replace"){
+    const st = d.settings || {};
+    state.version = st.version || state.version;
+    state.site = st.site || state.site;
+    state.weekStart = st.weekStart === 1 ? 1 : 0;
+    computePlan();
+    state.done = bd;
+    Object.keys(journal).forEach(k => { if (!(k in bj)) bj[k] = {h:"",e:"",a:"",r:""}; });  // clears days not in the backup, here and in any synced copy
+    journal = bj;
+  } else {
+    Object.assign(state.done, bd);
+    Object.keys(bj).forEach(k => { if (["h","e","a","r"].some(f => bj[k][f].trim()) || !journal[k]) journal[k] = bj[k]; });
+  }
+  await store.writeSettings(true);
+  for (const k of Object.keys(bj)) await store.writeJournal(k, true);
+  jRangeSet = false; openWeek = null; current = todayInfo().idx;
+  updateProgress();
+  showView("day");
+  showToast(mode === "replace" ? "Backup restored" : "Backup merged");
+}
+document.querySelectorAll("[data-backup]").forEach(b => b.onclick = doBackup);
+document.querySelectorAll("[data-restore]").forEach(b => b.onclick = startRestore);
+$("rmMerge").onclick = () => applyRestore("merge");
+$("rmReplace").onclick = () => applyRestore("replace");
+$("rmCancel").onclick = closeRestore;
+$("restoreModal").addEventListener("click", e => { if (e.target === $("restoreModal")) closeRestore(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("restoreModal").hidden) closeRestore(); });
+$("backupTipGo").onclick = doBackup;
+$("backupTipClose").onclick = () => { lsSet(SNOOZE, String(Date.now())); $("backupTip").hidden = true; };
 
 // ---------- events ----------
 $("tabDay").onclick = () => { if (state.start) showView("day"); };
