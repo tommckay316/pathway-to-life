@@ -164,13 +164,35 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
 .status{font-size:13px;color:var(--muted);text-align:center;margin-top:24px}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.show{opacity:1}
+/* help + install tip */
+.brand .help{margin-left:auto;width:30px;height:30px;border-radius:50%;border:2px solid currentColor;background:none;color:var(--head-ink);opacity:.85;font:700 16px/1 "Barlow",sans-serif;padding:0;display:grid;place-items:center}
+.brand .help + .gear{margin-left:4px}
+.tip{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:10px 10px 10px 14px;margin-bottom:16px;font-size:15px}
+.tip span{flex:1}
+.tip .lnk{background:none;border:0;padding:4px 2px;color:var(--navy);font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.tip .x{background:none;border:0;font-size:22px;line-height:1;color:var(--muted);padding:2px 6px}
+.helpv{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.helpv h2{font:700 28px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px;color:var(--navy)}
+.helpv h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:24px 0 8px;color:var(--navy);padding-top:14px;border-top:1px solid var(--line)}
+.helpv h4{font-size:16px;margin:14px 0 4px}
+.helpv p,.helpv li{color:var(--ink)}
+.helpv p{margin:0 0 10px}
+.helpv ol,.helpv ul{margin:0 0 10px;padding-left:22px}
+.helpv li{margin-bottom:4px}
+.helpv .muted{color:var(--muted);font-size:14px}
+.helpv .ok{background:var(--done-bg);color:var(--done);border-radius:8px;padding:10px 12px;font-weight:600}
+.helpv .hl{display:grid;grid-template-columns:28px 1fr;gap:2px 8px;margin:0 0 10px}
+.helpv .hl b{font:700 22px/1.2 "Barlow Condensed",sans-serif;color:var(--gold)}
+.helpv .hl span{padding-top:3px}
+.helpv h3{scroll-margin-top:150px}
+.helpv .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="head-in">
-    <div class="brand"><span class="p">PATHWAY</span><span class="l">to Life</span><button class="gear" id="openSettings" aria-label="Settings">Settings</button></div>
+    <div class="brand"><span class="p">PATHWAY</span><span class="l">to Life</span><button class="help" id="openHelp" aria-label="Help" title="Help">?</button><button class="gear" id="openSettings" aria-label="Settings">Settings</button></div>
     <div class="prog"><div class="bar"><i id="barFill"></i></div><span id="progText">0 of 260 days</span></div>
     <nav class="tabs" role="tablist">
       <button role="tab" id="tabDay" aria-selected="true">Today</button>
@@ -181,6 +203,12 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
 </header>
 
 <main>
+  <div class="tip" id="installTip" hidden>
+    <span>Add Pathway to Life to your home screen for quick daily reading.</span>
+    <button class="lnk" id="tipHow">How to install</button>
+    <button class="x" id="tipClose" aria-label="Dismiss">×</button>
+  </div>
+
   <section id="setup" class="setup" hidden>
     <h2 id="setupTitle">Plan settings</h2>
     <p id="startNote"></p>
@@ -190,6 +218,11 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
         <option value="NIV">New International (NIV)</option><option value="ESV">English Standard (ESV)</option>
         <option value="CSB">Christian Standard (CSB)</option><option value="NLT">New Living (NLT)</option>
         <option value="NASB">New American Standard (NASB)</option>
+      </select></div>
+    <div class="field"><label for="wsInput">First day of the week</label>
+      <select id="wsInput">
+        <option value="0">Sunday (readings Sunday–Thursday)</option>
+        <option value="1">Monday (readings Monday–Friday)</option>
       </select></div>
     <div class="field"><label for="siteInput">Open links in</label>
       <select id="siteInput"><option value="yv">YouVersion (Bible.com)</option><option value="blb">Blue Letter Bible</option><option value="logos">Logos</option><option value="bg">Bible Gateway</option></select></div>
@@ -222,6 +255,56 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
       <div class="hrow"><div class="letter">R</div><label for="jR">Response <span>– a prayer or written commitment to God</span></label><textarea id="jR" data-k="r"></textarea></div>
       <p class="saved" id="savedNote" aria-live="polite"></p>
     </div>
+  </section>
+
+  <section id="helpView" class="helpv" hidden>
+    <div class="top"><h2>Help</h2><button class="btn ghost" id="helpBack">Back to reading</button></div>
+    <p class="muted">Pathway to Life is the 52-week Men of Valor Bible reading plan: five readings a week, a weekly memory verse, and a H.E.A.R. journal.</p>
+
+    <h3 id="hInstall">Install the app</h3>
+    <p class="ok" id="hInstalled" hidden>✓ You’re using the installed app. You’re all set.</p>
+    <div id="hInstallSteps">
+      <p>Installing puts a Pathway to Life icon on your home screen. It opens like any other app and works without internet once you’ve opened it online.</p>
+      <p id="hInstallNow" hidden><button class="btn" id="installBtn">Install now</button></p>
+      <div id="hOS"></div>
+    </div>
+
+    <h3>Using the app</h3>
+    <h4>Today</h4>
+    <ul>
+      <li>Shows this week’s theme, the memory verse, and today’s readings.</li>
+      <li>Tap a reading or the memory verse to open it in your Bible app or website.</li>
+      <li>Use ‹ and › to move between reading days. “Back to today’s reading” brings you home.</li>
+      <li>Tap <b>Mark day complete</b> when you finish. The bar at the top tracks your progress.</li>
+    </ul>
+    <h4>All weeks</h4>
+    <ul>
+      <li>All 52 weeks with their themes and dates. Tap a week to see its five days.</li>
+      <li>Check off days here, or tap a day to open it.</li>
+    </ul>
+    <h4>Journal</h4>
+    <ul>
+      <li>Every day you’ve written in is listed here. Pick a range of weeks to review.</li>
+      <li><b>Download Word file</b> saves those entries as a document you can print, share with a leader, or keep.</li>
+    </ul>
+    <h4>Settings</h4>
+    <ul>
+      <li>Choose your Bible version, where links open, and whether your week starts on Sunday or Monday.</li>
+    </ul>
+
+    <h3>The H.E.A.R. journal</h3>
+    <p>Each reading day, pick one verse and work through four steps. Your writing saves as you type.</p>
+    <div class="hl"><b>H</b><span><b>Highlight</b> – Write down the verse that stood out to you. Many days suggest a journal passage.</span></div>
+    <div class="hl"><b>E</b><span><b>Explain</b> – In your own words, what does it mean? Think about who wrote it, to whom, and why.</span></div>
+    <div class="hl"><b>A</b><span><b>Apply</b> – How does it apply to your life today? Be specific.</span></div>
+    <div class="hl"><b>R</b><span><b>Response</b> – Write a short prayer or a commitment to God based on what you learned.</span></div>
+
+    <h3>Where your information is saved</h3>
+    <ul>
+      <li>Your checkmarks and journal are saved <b>only on this device</b>. Nobody else can see them, including leaders.</li>
+      <li>A new phone, deleting the app, or clearing your browser data starts you over, so use <b>Download Word file</b> on the Journal tab now and then to keep a copy.</li>
+      <li>On iPhone, the home-screen app and Safari keep separate information. After installing, always use the home-screen icon.</li>
+    </ul>
   </section>
 
   <section id="weeksView" hidden>
@@ -305,7 +388,7 @@ const PLAN = [
 const TOTAL = 260;
 
 // ---------- state ----------
-let state = { start:null, version:"ESV", site:"yv", done:{} };
+let state = { start:null, version:"ESV", site:"yv", weekStart:0, done:{} };
 let journal = {};          // key -> {h,e,a,r}
 let current = 0;           // index 0..259 shown in day view
 let openWeek = null;
@@ -359,10 +442,18 @@ function logosLink(r){
 }
 const bgLink = r => (state.site === "blb" ? blbLink(r) : state.site === "logos" ? logosLink(r) : state.site === "bg" ? null : yvLink(r)) || gwLink(r);
 // Week 1 began Sunday, Dec 28, 2025, so the week of Sunday, Oct 18, 2026 is Week 43. The plan then repeats every 52 weeks.
+// A Monday start shifts every week one day later (Week 1 began Monday, Dec 29, 2025).
 const ANCHOR = new Date(2025,11,28);
-const PLAN_START = (() => { const n = Math.floor(dayDiff(ANCHOR, today0()) / 364); return addDays(ANCHOR, Math.max(0,n) * 364); })();
-const PLAN_YEAR = addDays(PLAN_START, 7).getFullYear();
-state.start = toISO(PLAN_START);
+let PLAN_START, PLAN_YEAR;
+function computePlan(){
+  const ws = state.weekStart === 1 ? 1 : 0;
+  const a = addDays(ANCHOR, ws);
+  const n = Math.max(0, Math.floor(dayDiff(a, today0()) / 364));
+  PLAN_START = addDays(a, n * 364);
+  PLAN_YEAR = addDays(ANCHOR, n * 364 + 7).getFullYear();   // same year label whichever day the week starts
+  state.start = toISO(PLAN_START);
+}
+computePlan();
 const upDone = d => { const o = {}; Object.keys(d || {}).forEach(k => { if (d[k]) o[upKey(k)] = true; }); return o; };
 
 function todayInfo(){
@@ -396,7 +487,7 @@ const store = {
       snap.docs.forEach(d => {
         if (!d.exists) return;
         const v = d.data();
-        if (d.id === "settings"){ gotSettings = true; state = { start:toISO(PLAN_START), version:(v.v2 && v.version) || "ESV", site:v.site || "yv", done:upDone(v.done) }; }
+        if (d.id === "settings"){ gotSettings = true; state = { start:null, version:(v.v2 && v.version) || "ESV", site:v.site || "yv", weekStart:v.weekStart === 1 ? 1 : 0, done:{} }; computePlan(); state.done = upDone(v.done); }
         else if (/^(y\d{4})?w\d\dd\d$/.test(d.id)) j[upKey(d.id)] = Object.assign({}, v);
       });
       if (gotSettings){ journal = j; this.saveLocal(); }
@@ -412,7 +503,7 @@ const store = {
   async writeSettings(now){
     this.saveLocal();
     if (!this.db) return;
-    const go = async () => { try{ await this.col().doc("settings").set({version:state.version, site:state.site, done:state.done, v2:true}); }catch(e){ showToast("Couldn’t sync progress. It’s saved on this device."); } };
+    const go = async () => { try{ await this.col().doc("settings").set({version:state.version, site:state.site, weekStart:state.weekStart, done:state.done, v2:true}); }catch(e){ showToast("Couldn’t sync progress. It’s saved on this device."); } };
     if (now) return go(); this.debounce("settings", go, 500);
   },
   async writeJournal(k, now){
@@ -438,6 +529,9 @@ function showView(v){
   $("dayView").hidden = v !== "day";
   $("weeksView").hidden = v !== "weeks";
   $("journalView").hidden = v !== "journal";
+  $("helpView").hidden = v !== "help";
+  if (v === "help") renderHelp();
+  if (v === "setup" || v === "help") $("installTip").hidden = true; else showTip();
   $("tabDay").setAttribute("aria-selected", v === "day");
   $("tabWeeks").setAttribute("aria-selected", v === "weeks");
   $("tabJournal").setAttribute("aria-selected", v === "journal");
@@ -547,8 +641,9 @@ function toggleDone(i){
 }
 
 function openSetup(){
-  $("startNote").textContent = "Week 1 of this cycle started " + fmtLong(PLAN_START) + ". After Week 52 the plan starts over the following Sunday. Days 1–5 of each week hold the readings; days 6 and 7 are open.";
+  $("startNote").textContent = "Week 1 of this cycle started " + fmtLong(PLAN_START) + ". After Week 52 the plan starts over the following " + (state.weekStart === 1 ? "Monday" : "Sunday") + ". Days 1–5 of each week hold the readings; days 6 and 7 are open.";
   $("verInput").value = state.version;
+  $("wsInput").value = String(state.weekStart === 1 ? 1 : 0);
   $("siteInput").value = state.site || "yv";
   showView("setup");
 }
@@ -661,6 +756,71 @@ async function exportJournal(){
   } finally { btn.disabled = false; btn.textContent = "Download Word file"; }
 }
 
+// ---------- help + install ----------
+const isStandalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+const inClaude = () => !!(window.claude && window.claude.use);
+const TIPKEY = "ptl-install-tip";
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; if (!$("helpView").hidden) renderHelp(); });
+window.addEventListener("appinstalled", () => { deferredInstall = null; try{ localStorage.setItem(TIPKEY, "1"); }catch(e){} $("installTip").hidden = true; });
+function platform(){
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "ios";
+  if (/Android/.test(ua)) return "android";
+  return "desktop";
+}
+const OS_STEPS = {
+  ios: ["iPhone or iPad", [
+    "Open this page in <b>Safari</b> (other browsers on iPhone may not offer this).",
+    "Tap the <b>Share</b> button (the square with an arrow pointing up) at the bottom or top of the screen.",
+    "Scroll down and tap <b>Add to Home Screen</b>, then tap <b>Add</b>.",
+    "Open Pathway to Life from the new icon on your home screen."]],
+  android: ["Android phone or tablet", [
+    "Open this page in <b>Chrome</b>.",
+    "Tap the <b>⋮</b> menu in the top-right corner.",
+    "Tap <b>Install app</b> (or <b>Add to Home screen</b>), then confirm.",
+    "Open Pathway to Life from your home screen or app list."]],
+  desktop: ["Windows or Mac computer", [
+    "Open this page in <b>Chrome</b> or <b>Microsoft Edge</b>.",
+    "Click the <b>install</b> icon at the right end of the address bar (a screen with a down arrow), or open the browser menu and choose <b>Install Pathway to Life</b>.",
+    "Click <b>Install</b>. The app opens in its own window and appears in your Start menu or Applications folder.",
+    "On a Mac with Safari, choose <b>File › Add to Dock</b> instead."]]
+};
+function renderHelp(){
+  const installed = isStandalone();
+  $("hInstalled").hidden = !installed;
+  $("hInstallSteps").hidden = installed;
+  $("hInstallNow").hidden = !deferredInstall;
+  const mine = platform();
+  const order = [mine].concat(["ios","android","desktop"].filter(k => k !== mine));
+  $("hOS").innerHTML = order.map((k, n) => {
+    const [title, steps] = OS_STEPS[k];
+    return "<h4>" + (n === 0 ? "On this device (" + title + ")" : title) + "</h4><ol>" + steps.map(s => "<li>" + s + "</li>").join("") + "</ol>";
+  }).join("");
+}
+function showTip(){
+  let off = false; try{ off = localStorage.getItem(TIPKEY) === "1"; }catch(e){}
+  $("installTip").hidden = off || isStandalone() || inClaude() || location.protocol === "file:";
+}
+function dismissTip(){ try{ localStorage.setItem(TIPKEY, "1"); }catch(e){} $("installTip").hidden = true; }
+let helpFrom = "day";
+function openHelp(scrollToInstall){
+  const cur = ["dayView","weeksView","journalView"].find(id => !$(id).hidden);
+  helpFrom = cur === "weeksView" ? "weeks" : cur === "journalView" ? "journal" : "day";
+  showView("help");
+  if (scrollToInstall) $("hInstall").scrollIntoView();
+}
+$("openHelp").onclick = () => openHelp(false);
+$("helpBack").onclick = () => showView(helpFrom);
+$("tipHow").onclick = () => { dismissTip(); openHelp(true); };
+$("tipClose").onclick = dismissTip;
+$("installBtn").onclick = async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  try{ await deferredInstall.userChoice; }catch(e){}
+  deferredInstall = null; renderHelp();
+};
+
 // ---------- events ----------
 $("tabDay").onclick = () => { if (state.start) showView("day"); };
 $("tabWeeks").onclick = () => { if (state.start){ if (openWeek === null) openWeek = Math.floor(todayInfo().idx/5); showView("weeks"); } };
@@ -672,7 +832,13 @@ $("cancelSetup").onclick = () => showView("day");
 $("saveSetup").onclick = () => {
   state.version = $("verInput").value;
   state.site = $("siteInput").value;
+  const ws = +$("wsInput").value === 1 ? 1 : 0;
+  if (ws !== state.weekStart){
+    state.weekStart = ws; computePlan();
+    current = todayInfo().idx; jRangeSet = false; openWeek = null;
+  }
   store.writeSettings(true);
+  updateProgress();
   showView("day");
   showToast("Settings saved");
 };
@@ -696,6 +862,8 @@ function boot(){
     const s = saved.state || {};
     state.version = (s.v2 && s.version) || "ESV";
     state.site = s.site || "yv";
+    state.weekStart = s.weekStart === 1 ? 1 : 0;
+    computePlan();
     state.done = upDone(s.done);
     journal = {}; Object.keys(saved.journal || {}).forEach(k => { journal[upKey(k)] = saved.journal[k]; });
   }
