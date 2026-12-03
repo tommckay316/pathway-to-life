@@ -186,6 +186,12 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
 .helpv .hl span{padding-top:3px}
 .helpv h3{scroll-margin-top:150px}
 .helpv .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.yearbar{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-weight:600;font-size:15px}
+.yearbar select,.jrange #yearJ{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.catch{background:var(--tint);border-left:4px solid var(--gold);border-radius:10px;padding:12px 14px;margin:0 0 16px;font-size:15px}
+.catch b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif;color:var(--navy);margin-bottom:2px}
+.wrow.cu .wsum{cursor:default}
+.wrow.cu .t{color:var(--muted)}
 .bk{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .bk h3{font:700 22px/1 "Barlow Condensed",sans-serif;margin:0 0 6px;color:var(--navy)}
 .bk p{margin:0 0 12px;font-size:14px}
@@ -240,6 +246,11 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
         <option value="0">Sunday (readings Sunday–Thursday)</option>
         <option value="1">Monday (readings Monday–Friday)</option>
       </select></div>
+    <div class="field"><label for="w1Input">First week of the plan</label>
+      <select id="w1Input">
+        <option value="jan1">The week that contains January 1</option>
+        <option value="full">The first full week in January</option>
+      </select></div>
     <div class="field"><label for="siteInput">Open links in</label>
       <select id="siteInput"><option value="yv">YouVersion (Bible.com)</option><option value="blb">Blue Letter Bible</option><option value="logos">Logos</option><option value="bg">Bible Gateway</option></select></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -263,6 +274,7 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
       <button class="arrow" id="nextDay" aria-label="Next reading day">›</button>
     </div>
     <button class="jump" id="jumpToday" hidden>Back to today’s reading</button>
+    <div class="catch" id="dCatch" hidden><b>Week 53 · Catch-up week</b><span id="dCatchText"></span></div>
     <div class="weekhead"><span class="wk" id="dWeek"></span><h1 class="theme" id="dTheme"></h1></div>
     <p class="dayof" id="dDayOf"></p>
     <a class="mv" id="dMV" target="_blank" rel="noopener"><div><div class="lbl">Memory verse this week</div><div class="ref" id="dMVref"></div></div><span class="go">Open ↗</span></a>
@@ -305,6 +317,7 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
     <ul>
       <li>All 52 weeks with their themes and dates. Tap a week to see its five days.</li>
       <li>Check off days here, or tap a day to open it.</li>
+      <li>Use <b>Plan year</b> to look back at a past year’s checkmarks and journal.</li>
     </ul>
     <h4>Journal</h4>
     <ul>
@@ -313,7 +326,8 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
     </ul>
     <h4>Settings</h4>
     <ul>
-      <li>Choose your Bible version, where links open, and whether your week starts on Sunday or Monday.</li>
+      <li>Choose your Bible version, where links open, whether your week starts on Sunday or Monday, and how the first week of the year is chosen: the week that contains January 1, or the first full week in January.</li>
+      <li>The plan starts over every year on its own. Some years have 53 weeks; Week 53 is a catch-up week with no new readings.</li>
     </ul>
 
     <h3>The H.E.A.R. journal</h3>
@@ -334,6 +348,7 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
   </section>
 
   <section id="weeksView" hidden>
+    <div class="yearbar"><label for="yearW">Plan year</label><select id="yearW"></select></div>
     <ul class="weeks" id="weekList"></ul>
   </section>
 
@@ -341,6 +356,7 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
     <div class="jctl">
       <h2>Your journal</h2>
       <div class="jrange">
+        <div class="field"><label for="yearJ">Year</label><select id="yearJ"></select></div>
         <div class="field"><label for="jFrom">From</label><select id="jFrom"></select></div>
         <div class="field"><label for="jTo">To</label><select id="jTo"></select></div>
         <button class="btn" id="jExport">Download Word file</button>
@@ -431,14 +447,15 @@ const PLAN = [
 const TOTAL = 260;
 
 // ---------- state ----------
-let state = { start:null, version:"ESV", site:"yv", weekStart:0, done:{} };
+let state = { start:null, version:"ESV", site:"yv", weekStart:0, week1:"jan1", done:{} };
 let journal = {};          // key -> {h,e,a,r}
 let current = 0;           // index 0..259 shown in day view
 let openWeek = null;
 
 const $ = id => document.getElementById(id);
 const key = i => "y" + PLAN_YEAR + "w" + String(Math.floor(i/5)+1).padStart(2,"0") + "d" + (i%5+1);
-const upKey = k => /^w\d\dd\d$/.test(k) ? "y" + PLAN_YEAR + k : k;
+const LEGACY_YEAR = 2026;  // entries saved before the app tracked years
+const upKey = k => /^w\d\dd\d$/.test(k) ? "y" + LEGACY_YEAR + k : k;
 const pad = n => String(n).padStart(2,"0");
 const toISO = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const fromISO = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
@@ -485,17 +502,25 @@ function logosLink(r){
 }
 const bgLink = r => (state.site === "blb" ? blbLink(r) : state.site === "logos" ? logosLink(r) : state.site === "bg" ? null : yvLink(r)) || gwLink(r);
 // Week 1 began Sunday, Dec 28, 2025, so the week of Sunday, Oct 18, 2026 is Week 43. The plan then repeats every 52 weeks.
-// A Monday start shifts every week one day later (Week 1 began Monday, Dec 29, 2025).
-const ANCHOR = new Date(2025,11,28);
-let PLAN_START, PLAN_YEAR;
-function computePlan(){
-  const ws = state.weekStart === 1 ? 1 : 0;
-  const a = addDays(ANCHOR, ws);
-  const n = Math.max(0, Math.floor(dayDiff(a, today0()) / 364));
-  PLAN_START = addDays(a, n * 364);
-  PLAN_YEAR = addDays(ANCHOR, n * 364 + 7).getFullYear();   // same year label whichever day the week starts
-  state.start = toISO(PLAN_START);
+// Each plan year starts fresh from the calendar:
+//  "jan1" = the week (Sun or Mon start) that contains January 1   (US convention)
+//  "full" = the first full week in January (Day 1 is always in January)
+// A year is 52 weeks, or 53 when the next year's Week 1 is 53 weeks away; Week 53 is a catch-up week.
+let PLAN_START, PLAN_YEAR;   // the plan year being viewed
+function planStart(y, ws, rule){
+  ws = ws === undefined ? state.weekStart : ws; rule = rule || state.week1;
+  const j = new Date(y, 0, 1), off = (j.getDay() - (ws === 1 ? 1 : 0) + 7) % 7;
+  const s = addDays(j, -off);
+  return rule === "full" && off !== 0 ? addDays(s, 7) : s;
 }
+const weeksIn = (y, ws, rule) => dayDiff(planStart(y, ws, rule), planStart(y+1, ws, rule)) / 7;
+function currentYear(ws, rule){
+  const t = today0(); let y = t.getFullYear();
+  if (t < planStart(y, ws, rule)) y--; else if (t >= planStart(y+1, ws, rule)) y++;
+  return y;
+}
+function setYear(y){ PLAN_YEAR = y; PLAN_START = planStart(y); state.start = toISO(PLAN_START); }
+function computePlan(){ setYear(currentYear()); }
 computePlan();
 const upDone = d => { const o = {}; Object.keys(d || {}).forEach(k => { if (d[k]) o[upKey(k)] = true; }); return o; };
 
@@ -504,7 +529,7 @@ function todayInfo(){
   const diff = dayDiff(fromISO(state.start), today0());
   if (diff < 0) return {idx:0, kind:"before"};
   const w = Math.floor(diff/7), dow = diff % 7;
-  if (w >= 52) return {idx:TOTAL-1, kind:"after"};
+  if (w >= 52) return {idx:TOTAL-1, kind: w === 52 && weeksIn(PLAN_YEAR) === 53 ? "catchup" : "after"};
   if (dow < 5) return {idx:w*5+dow, kind:"today"};
   const nx = (w+1)*5;
   return nx >= TOTAL ? {idx:TOTAL-1, kind:"after"} : {idx:nx, kind:"next"};
@@ -530,7 +555,7 @@ const store = {
       snap.docs.forEach(d => {
         if (!d.exists) return;
         const v = d.data();
-        if (d.id === "settings"){ gotSettings = true; state = { start:null, version:(v.v2 && v.version) || "ESV", site:v.site || "yv", weekStart:v.weekStart === 1 ? 1 : 0, done:{} }; computePlan(); state.done = upDone(v.done); }
+        if (d.id === "settings"){ gotSettings = true; state = { start:null, version:(v.v2 && v.version) || "ESV", site:v.site || "yv", weekStart:v.weekStart === 1 ? 1 : 0, week1:v.week1 === "full" ? "full" : "jan1", done:{} }; computePlan(); state.done = upDone(v.done); }
         else if (/^(y\d{4})?w\d\dd\d$/.test(d.id)) j[upKey(d.id)] = Object.assign({}, v);
       });
       if (gotSettings){ journal = j; this.saveLocal(); }
@@ -546,7 +571,7 @@ const store = {
   async writeSettings(now){
     this.saveLocal();
     if (!this.db) return;
-    const go = async () => { try{ await this.col().doc("settings").set({version:state.version, site:state.site, weekStart:state.weekStart, done:state.done, v2:true}); }catch(e){ showToast("Couldn’t sync progress. It’s saved on this device."); } };
+    const go = async () => { try{ await this.col().doc("settings").set({version:state.version, site:state.site, weekStart:state.weekStart, week1:state.week1, done:state.done, v2:true}); }catch(e){ showToast("Couldn’t sync progress. It’s saved on this device."); } };
     if (now) return go(); this.debounce("settings", go, 500);
   },
   async writeJournal(k, now){
@@ -562,8 +587,9 @@ function showToast(t){ const el = $("toast"); el.textContent = t; el.classList.a
 function markSaved(){ $("savedNote").textContent = "Saved"; }
 
 function updateProgress(){
-  const n = Object.values(state.done).filter(Boolean).length;
-  $("progText").textContent = n + " of " + TOTAL + " days";
+  const pre = "y" + PLAN_YEAR + "w";
+  const n = Object.keys(state.done).filter(k => state.done[k] && k.startsWith(pre)).length;
+  $("progText").textContent = n + " of " + TOTAL + " days" + (PLAN_YEAR !== currentYear() ? " · " + PLAN_YEAR : "");
   $("barFill").style.width = (n/TOTAL*100) + "%";
 }
 
@@ -594,16 +620,20 @@ function renderDay(){
   $("dDate").textContent = fmtLong(date);
   let note = "";
   if (i === ti.idx){
-    note = ti.kind === "today" ? "Today" : ti.kind === "next" ? "Next reading day" : ti.kind === "before" ? "Your plan starts on this day" : "Final day of the plan";
+    note = ti.kind === "today" ? "Today" : ti.kind === "next" ? "Next reading day" : ti.kind === "before" ? "Your plan starts on this day" : ti.kind === "catchup" ? "Last reading day of the year" : "Final day of the plan";
   } else {
     const dd = dayDiff(today0(), date);
     note = dd === 0 ? "Today" : dd === 1 ? "Tomorrow" : dd === -1 ? "Yesterday" : (dd < 0 ? Math.abs(dd)+" days ago" : "In "+dd+" days");
   }
   $("dNote").textContent = note;
-  $("jumpToday").hidden = (i === ti.idx);
+  const isCur = PLAN_YEAR === currentYear();
+  $("jumpToday").hidden = (i === ti.idx && isCur);
+  const cu = isCur && i === ti.idx && ti.kind === "catchup";
+  $("dCatch").hidden = !cu;
+  if (cu){ const cs = addDays(PLAN_START, 52*7); $("dCatchText").textContent = fmtShort(cs) + " – " + fmtShort(addDays(cs, 6)) + ". There are no new readings this week. Use it to finish any days you missed. The " + (PLAN_YEAR+1) + " plan starts " + fmtShort(planStart(PLAN_YEAR+1)) + "."; }
   $("prevDay").disabled = i === 0;
   $("nextDay").disabled = i === TOTAL-1;
-  $("dWeek").textContent = "Week " + (w+1);
+  $("dWeek").textContent = "Week " + (w+1) + (isCur ? "" : " · " + PLAN_YEAR + " plan");
   $("dTheme").textContent = theme;
   $("dDayOf").textContent = "Day " + (d+1) + " of 5";
   $("dMVref").textContent = mv;
@@ -633,8 +663,9 @@ function renderDay(){
 function weekDone(w){ let n=0; for(let d=0; d<5; d++) if (state.done[key(w*5+d)]) n++; return n; }
 
 function renderWeeks(){
+  fillYears();
   const list = $("weekList"); list.innerHTML = "";
-  const curW = Math.floor(todayInfo().idx/5);
+  const curW = PLAN_YEAR === currentYear() ? Math.floor(todayInfo().idx/5) : -1;
   PLAN.forEach(([theme, mv, days], w) => {
     const li = document.createElement("li");
     li.className = "wrow" + (w === curW ? " current" : "");
@@ -675,6 +706,14 @@ function renderWeeks(){
     }
     list.appendChild(li);
   });
+  if (weeksIn(PLAN_YEAR) === 53){
+    const li = document.createElement("li");
+    const cs = addDays(PLAN_START, 52*7), ti = todayInfo();
+    li.className = "wrow cu" + (PLAN_YEAR === currentYear() && ti.kind === "catchup" ? " current" : "");
+    li.innerHTML = '<div class="wsum"><span class="n">53</span><span><span class="t">Catch-up week</span><br><span class="d"></span></span><span></span></div>';
+    li.querySelector(".d").textContent = fmtShort(cs) + " – " + fmtShort(addDays(cs, 6)) + "  ·  No new readings";
+    list.appendChild(li);
+  }
   if (openWeek !== null){ const el = list.children[openWeek]; if (el) el.scrollIntoView({block:"nearest"}); }
 }
 
@@ -684,10 +723,19 @@ function toggleDone(i){
   updateProgress(); store.writeSettings();
 }
 
+function setupNote(){
+  const ws = +$("wsInput").value === 1 ? 1 : 0, rule = $("w1Input").value === "full" ? "full" : "jan1";
+  const y = currentYear(ws, rule);
+  $("startNote").textContent = "With these settings, your " + y + " plan began " + fmtLong(planStart(y, ws, rule)) +
+    " and the " + (y+1) + " plan begins " + fmtLong(planStart(y+1, ws, rule)) + ". " +
+    (weeksIn(y, ws, rule) === 53 ? y + " has 53 weeks; Week 53 is a catch-up week with no new readings. " : "") +
+    "Days 1–5 of each week hold the readings; days 6 and 7 are open.";
+}
 function openSetup(){
-  $("startNote").textContent = "Week 1 of this cycle started " + fmtLong(PLAN_START) + ". After Week 52 the plan starts over the following " + (state.weekStart === 1 ? "Monday" : "Sunday") + ". Days 1–5 of each week hold the readings; days 6 and 7 are open.";
   $("verInput").value = state.version;
   $("wsInput").value = String(state.weekStart === 1 ? 1 : 0);
+  $("w1Input").value = state.week1 === "full" ? "full" : "jan1";
+  setupNote();
   $("siteInput").value = state.site || "yv";
   showView("setup");
 }
@@ -700,7 +748,7 @@ function fillRange(){
   if (jRangeSet) return;
   const opts = PLAN.map((p,w) => '<option value="'+w+'">Week '+(w+1)+' ('+dateFor(w*5).toLocaleDateString(undefined,{month:"short",day:"numeric"})+')</option>').join("");
   $("jFrom").innerHTML = opts; $("jTo").innerHTML = opts;
-  const cw = Math.floor(todayInfo().idx/5);
+  const cw = PLAN_YEAR === currentYear() ? Math.floor(todayInfo().idx/5) : PLAN.length-1;
   $("jFrom").value = 0; $("jTo").value = cw;
   jRangeSet = true;
 }
@@ -711,6 +759,7 @@ function rangeIdx(){
   return {a, b, out};
 }
 function renderJournal(){
+  fillYears();
   fillRange();
   const {a, b, out} = rangeIdx();
   $("jCount").textContent = out.length === 0 ? "No journal entries in Weeks " + (a+1) + "–" + (b+1) + "." : out.length + (out.length === 1 ? " entry" : " entries") + " in Weeks " + (a+1) + "–" + (b+1) + ".";
@@ -900,7 +949,7 @@ async function saveFile(blob, name){
 
 async function doBackup(){
   const data = { app:"pathway-to-life", format:1, exported:new Date().toISOString(),
-    settings:{ version:state.version, site:state.site, weekStart:state.weekStart }, done:state.done, journal };
+    settings:{ version:state.version, site:state.site, weekStart:state.weekStart, week1:state.week1 }, done:state.done, journal };
   const blob = new Blob([JSON.stringify(data, null, 1)], {type:"application/json"});
   const name = "Pathway to Life Backup " + toISO(today0()) + ".json";
   if (await saveFile(blob, name)){
@@ -939,6 +988,7 @@ async function applyRestore(mode){
     state.version = st.version || state.version;
     state.site = st.site || state.site;
     state.weekStart = st.weekStart === 1 ? 1 : 0;
+    state.week1 = st.week1 === "full" ? "full" : "jan1";
     computePlan();
     state.done = bd;
     Object.keys(journal).forEach(k => { if (!(k in bj)) bj[k] = {h:"",e:"",a:"",r:""}; });  // clears days not in the backup, here and in any synced copy
@@ -964,20 +1014,41 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("restor
 $("backupTipGo").onclick = doBackup;
 $("backupTipClose").onclick = () => { lsSet(SNOOZE, String(Date.now())); $("backupTip").hidden = true; };
 
+// ---------- plan year picker ----------
+function yearList(){
+  const cy = currentYear(), ys = new Set([cy, cy+1, PLAN_YEAR]);
+  Object.keys(state.done).concat(Object.keys(journal)).forEach(k => { const m = /^y(\d{4})w/.exec(k); if (m) ys.add(+m[1]); });
+  return [...ys].sort((a,b) => b-a);
+}
+function fillYears(){
+  const cy = currentYear();
+  const opts = yearList().map(y => '<option value="'+y+'">'+y+(y === cy ? " (this year)" : y === cy+1 ? " (next year)" : "")+'</option>').join("");
+  ["yearW","yearJ"].forEach(id => { $(id).innerHTML = opts; $(id).value = String(PLAN_YEAR); });
+}
+function changeYear(y){
+  setYear(y); jRangeSet = false;
+  current = todayInfo().idx;
+  openWeek = y === currentYear() ? Math.floor(current/5) : null;
+  updateProgress();
+}
+$("yearW").onchange = e => { changeYear(+e.target.value); renderWeeks(); window.scrollTo(0,0); };
+$("yearJ").onchange = e => { changeYear(+e.target.value); renderJournal(); };
+
 // ---------- events ----------
-$("tabDay").onclick = () => { if (state.start) showView("day"); };
+$("tabDay").onclick = () => { if (PLAN_YEAR !== currentYear()){ changeYear(currentYear()); } showView("day"); };
 $("tabWeeks").onclick = () => { if (state.start){ if (openWeek === null) openWeek = Math.floor(todayInfo().idx/5); showView("weeks"); } };
 $("tabJournal").onclick = () => showView("journal");
 $("jFrom").onchange = renderJournal; $("jTo").onchange = renderJournal;
 $("jExport").onclick = exportJournal;
 $("openSettings").onclick = () => openSetup();
+$("wsInput").onchange = setupNote; $("w1Input").onchange = setupNote;
 $("cancelSetup").onclick = () => showView("day");
 $("saveSetup").onclick = () => {
   state.version = $("verInput").value;
   state.site = $("siteInput").value;
-  const ws = +$("wsInput").value === 1 ? 1 : 0;
-  if (ws !== state.weekStart){
-    state.weekStart = ws; computePlan();
+  const ws = +$("wsInput").value === 1 ? 1 : 0, w1 = $("w1Input").value === "full" ? "full" : "jan1";
+  if (ws !== state.weekStart || w1 !== state.week1){
+    state.weekStart = ws; state.week1 = w1; computePlan();
     current = todayInfo().idx; jRangeSet = false; openWeek = null;
   }
   store.writeSettings(true);
@@ -987,7 +1058,7 @@ $("saveSetup").onclick = () => {
 };
 $("prevDay").onclick = () => { if (current > 0){ current--; renderDay(); } };
 $("nextDay").onclick = () => { if (current < TOTAL-1){ current++; renderDay(); } };
-$("jumpToday").onclick = () => { current = todayInfo().idx; renderDay(); };
+$("jumpToday").onclick = () => { if (PLAN_YEAR !== currentYear()) changeYear(currentYear()); current = todayInfo().idx; renderDay(); };
 $("dDone").onclick = () => { toggleDone(current); renderDay(); };
 document.querySelectorAll(".hear textarea").forEach(t => {
   t.addEventListener("input", () => {
@@ -1006,6 +1077,7 @@ function boot(){
     state.version = (s.v2 && s.version) || "ESV";
     state.site = s.site || "yv";
     state.weekStart = s.weekStart === 1 ? 1 : 0;
+    state.week1 = s.week1 === "full" ? "full" : "jan1";
     computePlan();
     state.done = upDone(s.done);
     journal = {}; Object.keys(saved.journal || {}).forEach(k => { journal[upKey(k)] = saved.journal[k]; });

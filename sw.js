@@ -1,6 +1,6 @@
 // Pathway to Life – offline support.
 // Bump VERSION whenever you upload changed files so installed copies pick up the update.
-const VERSION = "ptl-2026-12-02c";
+const VERSION = "ptl-2026-12-03";
 const CORE = [
   "./",
   "index.html",
