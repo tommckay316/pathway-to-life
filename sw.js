@@ -1,6 +1,6 @@
 // Pathway to Life – offline support.
 // Bump VERSION whenever you upload changed files so installed copies pick up the update.
-const VERSION = "ptl-2026-12-03";
+const VERSION = "ptl-2026-12-03b";
 const CORE = [
   "./",
   "index.html",
@@ -29,6 +29,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (url.pathname.startsWith(new URL("listen/", self.registration.scope).pathname)) return;  // the Listen app has its own offline copy
 
   // The app page: try the network first so updates show up, fall back to the saved copy offline.
   if (req.mode === "navigate") {

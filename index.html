@@ -330,6 +330,9 @@ main{max-width:720px;margin:0 auto;padding:18px 18px 40px}
       <li>The plan starts over every year on its own. Some years have 53 weeks; Week 53 is a catch-up week with no new readings.</li>
     </ul>
 
+    <h3>Prefer to listen?</h3>
+    <p><a href="listen/" target="_blank" rel="noopener"><b>Pathway to Life – Listen</b> ↗</a> reads each day’s readings, journal passage, and memory verse aloud in the King James Version, then walks you through H.E.A.R. and lets you speak your answers. It’s a separate app you can install the same way.</p>
+
     <h3>The H.E.A.R. journal</h3>
     <p>Each reading day, pick one verse and work through four steps. Your writing saves as you type.</p>
     <div class="hl"><b>H</b><span><b>Highlight</b> – Write down the verse that stood out to you. Many days suggest a journal passage.</span></div>
@@ -1067,6 +1070,18 @@ document.querySelectorAll(".hear textarea").forEach(t => {
     $("savedNote").textContent = "Saving…";
     store.writeJournal(k);
   });
+});
+
+// Changes made by the Listen app in another tab on this device
+window.addEventListener("storage", e => {
+  if (e.key !== LS || store.db) return;
+  const saved = store.local(); if (!saved) return;
+  const s = saved.state || {};
+  state.done = upDone(s.done);
+  journal = {}; Object.keys(saved.journal || {}).forEach(k => { journal[upKey(k)] = saved.journal[k]; });
+  updateProgress();
+  if (!$("dayView").hidden && !document.activeElement.matches(".hear textarea")) renderDay();
+  else if (!$("weeksView").hidden) renderWeeks(); else if (!$("journalView").hidden) renderJournal();
 });
 
 // ---------- boot ----------
