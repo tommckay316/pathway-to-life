@@ -1,6 +1,6 @@
 // Pathway to Life – Listen: offline support.
 // Bump VERSION whenever you upload changed files so installed copies pick up the update.
-const VERSION = "ptl-listen-2026-12-03";
+const VERSION = "ptl-listen-2026-12-03b";
 const CORE = [
   "./",
   "index.html",

@@ -475,10 +475,15 @@ const TTS = !!(synth && window.SpeechSynthesisUtterance);
 let voices = [];
 function loadVoices(){
   if (!TTS) return;
-  voices = synth.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
+  const NOVELTY = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Deranged|Hysterical|Pipe Organ)\b/i;
+  voices = synth.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang) && !NOVELTY.test(v.name));
   const sel = $("voiceSel"); sel.innerHTML = "";
   if (!voices.length){ sel.innerHTML = '<option value="">Default voice</option>'; return; }
-  const rank = v => (/en[-_]US/i.test(v.lang) ? 0 : 3) + (/(premium|enhanced|natural|neural)/i.test(v.name) ? 0 : /google/i.test(v.name) ? 1 : 2);
+  const tier = n => /(premium|enhanced|natural|neural|online)/i.test(n) ? 0
+    : /^(Samantha|Alex|Ava|Allison|Susan|Tom|Evan|Nathan|Noelle|Zoe|Joelle|Nicky|Aaron|Google US English|Google UK English)|Microsoft (Aria|Jenny|Guy|Zira|David|Mark)/i.test(n) ? 1
+    : /^(Daniel|Karen|Moira|Tessa|Rishi|Serena|Kate|Oliver|Martha|Arthur)/i.test(n) ? 2
+    : /^(Eddy|Flo|Reed|Sandy|Shelley|Rocko|Grandma|Grandpa)/i.test(n) ? 3 : 4;
+  const rank = v => tier(v.name) * 2 + (/en[-_]US/i.test(v.lang) ? 0 : 1);
   voices.sort((a,b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   voices.forEach(v => { const o = document.createElement("option"); o.value = v.voiceURI; o.textContent = v.name + " (" + v.lang + ")"; sel.appendChild(o); });
   if (!prefs.voice || !voices.some(v => v.voiceURI === prefs.voice)) prefs.voice = voices[0].voiceURI;
